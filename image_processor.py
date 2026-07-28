@@ -48,7 +48,7 @@ NIM_API_KEY: Final[str] = "nvapi-6gQ0aJFJlBMaUlRa2gGcTw5f-AZYVZEtrFt910v0YQUBHqq
 NIM_API_KEY_ENV: Final[str] = "NVIDIA_NIM_API_KEY"
 
 # Model list. IMPORTANT: this app sends images, so only VISION-capable models work.
-DEFAULT_MODEL: Final[str] = "meta/llama-3.2-90b-vision-instruct"
+DEFAULT_MODEL: Final[str] = "meta/llama-3.2-11b-vision-instruct"
 AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
     "meta/llama-3.2-11b-vision-instruct",
     "meta/llama-3.2-90b-vision-instruct",
@@ -87,21 +87,17 @@ ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install report
 
 # The core prompt engine.
 SYSTEM_PROMPT: Final[str] = """\
-You are an expert logo descriptor. Output EXACTLY ONE concise, crisp, factual description statement of the logo shown.
+Describe the visible logo in one short, factual phrase.
 
-STRICT RULES:
-1. Output ONLY a single sentence or phrase. Do NOT output numbered lists, bullet points, multiple variants, headers, or explanations.
-2. Start DIRECTLY with the visual element (e.g. "Rounded square enclosing right-facing play triangle icon").
-3. NEVER use filler phrases like "The mark features", "The logo consists of", "This logo depicts", "containing the word", "A logo of".
-4. NEVER mention any colors (the image is grayscale; color is not claimed).
-5. NEVER infer brand meaning, company names, symbolism, or commercial intent.
-6. Quote visible text EXACTLY as written in ALL CAPS. If there is no text, describe only the graphic mark.
-7. Be telegraphic and crisp: omit unnecessary articles (a, an, the), use commas for separation.
-8. Stay strictly within the character limit."""
+Rules:
+1. No colors.
+2. No preamble or filler words (do not write 'The logo', 'A mark', 'Depicting').
+3. Start directly with the main visual element or text.
+4. Capitalize any visible text exactly as rendered.
+5. Single sentence or phrase only."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo in ONE single, crisp, concise statement. "
-    "Start directly with what is visible. No colors, no filler words, no numbered lists."
+    "Describe this logo in one short phrase. Do not name colors. Do not use filler."
 )
 
 
