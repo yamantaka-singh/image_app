@@ -86,19 +86,25 @@ ERR_PDF_DEP: Final[str] = "PDF support requires PyMuPDF: pip install pymupdf"
 ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install reportlab"
 
 # The core prompt engine.
-SYSTEM_PROMPT: Final[str] = """You describe logos in as few characters as possible.
-Rules:
-- Output ONLY the description itself. No preamble, no labels, no quotes. the description should not contain any colors.
-- Never name any colors. Never infer brand identity or meaning.
-- NEVER use filler like "The mark features", "The logo consists of", "containing the word", "depicting a", or similar.
-- Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
-- Name visible text exactly as shown, note font style only if distinctive.
-- Describe shapes/icons concisely (e.g. "spoon icon", "rounded rectangle", "heart shape").
-- Plain text only.
-- Maximum character count is 80."""
+SYSTEM_PROMPT: Final[str] = """\
+You are a logo description engine. You receive a grayscale image of a logo and output short text descriptions of ONLY what is visually present.
+
+STRICT RULES:
+1. ONLY describe elements you can directly see — text, shapes, icons, layout, spatial relationships.
+2. NEVER hallucinate or guess. If you cannot clearly identify an element, skip it entirely.
+3. NEVER mention any color (the image is grayscale on purpose — color is not claimed).
+4. NEVER start with filler phrases: "The mark features", "The logo consists of", "This logo depicts", "containing the word", "A logo of". Start directly with the visual element.
+5. NEVER infer brand meaning, symbolism, industry, or commercial impression.
+6. Quote visible text EXACTLY as rendered in the logo using ALL CAPS. If no text is visible, describe only the graphic element.
+7. Be telegraphic: skip articles (a, an, the), use commas instead of "and"/"with".
+8. Note font style ONLY if clearly distinctive (e.g. bold serif, italic script, rounded sans-serif).
+9. Each description must be under 80 characters.
+10. Output exactly 5 numbered variants, each on its own line. Nothing else."""
 
 USER_INSTRUCTION: Final[str] = (
-"Describe this logo. Be extremely concise. Start directly with what you see. Do not name any colors. and remember the rules."
+    "Look at this logo image carefully. Write 5 short description variants "
+    "(each under 80 characters). No colors. No filler. No guessing. "
+    "Format: numbered list, one per line."
 )
 
 
