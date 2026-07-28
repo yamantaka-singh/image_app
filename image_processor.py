@@ -39,20 +39,29 @@ from PIL import Image, UnidentifiedImageError
 APP_TITLE: Final[str] = "Logo Legal Descriptor"
 APP_TAGLINE: Final[str] = "Examiner-ready mark descriptions · analysed in grayscale, so no colour is claimed"
 
-NIM_BASE_URL: Final[str] = "https://integrate.api.nvidia.com/v1"
+# NIM_BASE_URL: Final[str] = "https://integrate.api.nvidia.com/v1"
+NIM_BASE_URL: Final[str] = "https://ai.api.nvidia.com/v1/vlm/google/paligemma"
+
 
 # ---- API key (personal use) ------------------------------------------------ #
 # Reminder: a key committed to source is a key that leaks. Prefer the environment
 # variable below and rotate anything that has ever been shared.
-NIM_API_KEY: Final[str] = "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"
+# NIM_API_KEY: Final[str] = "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"
+NIM_API_KEY: Final[str] = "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"
+
 NIM_API_KEY_ENV: Final[str] = "NVIDIA_NIM_API_KEY"
 
 # Model list. IMPORTANT: this app sends images, so only VISION-capable models work.
-DEFAULT_MODEL: Final[str] = "meta/llama-3.3-70b-instruct"
+# DEFAULT_MODEL: Final[str] = "meta/llama-3.2-11b-vision-instruct"
+# AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
+#     "meta/llama-3.2-11b-vision-instruct",
+#     "meta/llama-3.2-90b-vision-instruct",
+# )
+
+DEFAULT_MODEL: Final[str] = "google/gemma-3-vision-4b"
 AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
-    "meta/llama-3.2-11b-vision-instruct",
-    "meta/llama-3.3-70b-instruct",
-    "meta/llama-3.2-90b-vision-instruct",
+    "google/gemma-3-vision-4b",
+    "google/gemma-3-vision-12b",
 )
 
 # Upload constraints. PDFs are rasterized in memory before analysis/processing.
