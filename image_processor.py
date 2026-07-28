@@ -44,14 +44,14 @@ NIM_BASE_URL: Final[str] = "https://integrate.api.nvidia.com/v1"
 # ---- API key (personal use) ------------------------------------------------ #
 # Reminder: a key committed to source is a key that leaks. Prefer the environment
 # variable below and rotate anything that has ever been shared.
-NIM_API_KEY: Final[str] = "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"
+NIM_API_KEY: Final[str] = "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"
 NIM_API_KEY_ENV: Final[str] = "NVIDIA_NIM_API_KEY"
 
 # Model list. IMPORTANT: this app sends images, so only VISION-capable models work.
 DEFAULT_MODEL: Final[str] = "meta/llama-3.2-11b-vision-instruct"
 AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
-    "meta/llama-3.2-90b-vision-instruct",
     "meta/llama-3.2-11b-vision-instruct",
+    "meta/llama-3.2-90b-vision-instruct",
 )
 
 # Upload constraints. PDFs are rasterized in memory before analysis/processing.
@@ -72,7 +72,7 @@ DEFAULT_KEEP_PROPORTIONS: Final[bool] = False
 
 # Sampling defaults.
 DEFAULT_TEMPERATURE: Final[float] = 0.10
-DEFAULT_MAX_TOKENS: Final[int] = 1200
+DEFAULT_MAX_CHARS: Final[int] = 120
 
 # User-facing fallback copy for network / auth failures.
 ERR_AUTH: Final[str] = "Authentication failed. Verify your NVIDIA NIM API key and try again."
@@ -744,7 +744,7 @@ def generate_legal_description(
     model: str,
     data_uri: str,
     temperature: float,
-    max_tokens: int,
+    max_chars: int,
 ) -> str:
     """Call the NIM vision model using raw HTTP requests."""
     invoke_url = f"{NIM_BASE_URL}/chat/completions"
@@ -758,7 +758,7 @@ def generate_legal_description(
         "model": model,
         "messages": build_messages(data_uri),
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_tokens": max_chars,
         "stream": False,
     }
 
@@ -766,7 +766,8 @@ def generate_legal_description(
     response.raise_for_status()
 
     response_data = response.json()
-    return response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    return content[:max_chars]
 
 
 # --------------------------------------------------------------------------- #
@@ -796,7 +797,7 @@ def render_sidebar() -> dict:
             "Temperature", 0.0, 1.0, DEFAULT_TEMPERATURE, 0.05,
             help="Lower values keep the description literal and repeatable.",
         )
-        max_tokens = st.slider("Max output tokens", 256, 4096, DEFAULT_MAX_TOKENS, 64)
+        max_chars = st.slider("Max output characters", 40, 200, DEFAULT_MAX_CHARS, 10)
 
         st.markdown(
             '<div class="secure-note"><b>Colour is never claimed.</b> The model reads a '
@@ -814,7 +815,7 @@ def render_sidebar() -> dict:
         "api_key": api_key,
         "model": model,
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_chars": max_chars,
     }
 
 
@@ -1052,7 +1053,7 @@ def _run_analysis(config: dict, image_bytes: bytes) -> None:
                 model=config["model"],
                 data_uri=data_uri,
                 temperature=config["temperature"],
-                max_tokens=config["max_tokens"],
+                max_chars=config["max_chars"],
             )
 
         if description:
