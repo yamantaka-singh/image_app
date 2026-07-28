@@ -90,7 +90,6 @@ SYSTEM_PROMPT: Final[str] = """You describe logos in as few characters as possib
 Rules:
 - Output ONLY the description itself. No preamble, no labels, no quotes. the description should not contain any colors.
 - Never name any colors. Never infer brand identity or meaning.
-- Start directly with what the logo IS (e.g. "Bitten apple icon" or "Swoosh logo above bold text NIKE").
 - NEVER use filler like "The mark features", "The logo consists of", "containing the word", "depicting a", or similar.
 - Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
 - Name visible text exactly as shown, note font style only if distinctive.
