@@ -48,7 +48,7 @@ NIM_API_KEY: Final[str] = "nvapi-mtkaQ800KqFz-osMWIylvlYg3bBcazz5enuyM9YQKt8YEZD
 NIM_API_KEY_ENV: Final[str] = "NVIDIA_NIM_API_KEY"
 
 # Model list. IMPORTANT: this app sends images, so only VISION-capable models work.
-DEFAULT_MODEL: Final[str] = "meta/llama-3.2-90b-vision-instruct"
+DEFAULT_MODEL: Final[str] = "meta/llama-3.2-11b-vision-instruct"
 AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
     "meta/llama-3.2-90b-vision-instruct",
     "meta/llama-3.2-11b-vision-instruct",
