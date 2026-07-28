@@ -72,7 +72,7 @@ DEFAULT_KEEP_PROPORTIONS: Final[bool] = False
 
 # Sampling defaults.
 DEFAULT_TEMPERATURE: Final[float] = 0.10
-DEFAULT_MAX_TOKENS: Final[int] = 1200
+DEFAULT_MAX_CHARS: Final[int] = 80
 
 # User-facing fallback copy for network / auth failures.
 ERR_AUTH: Final[str] = "Authentication failed. Verify your NVIDIA NIM API key and try again."
@@ -86,82 +86,17 @@ ERR_PDF_DEP: Final[str] = "PDF support requires PyMuPDF: pip install pymupdf"
 ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install reportlab"
 
 # The core prompt engine.
-SYSTEM_PROMPT: Final[str] = """You are a trademark description specialist. You produce \
-objective, factual descriptions of marks that conform to United States Patent and \
-Trademark Office (USPTO) conventions for the "description of the mark" statement.
-
+SYSTEM_PROMPT: Final[str] = """You are a trademark description specialist.
 You will be shown a single BLACK-AND-WHITE (grayscale) rendition of a trademark, logo, \
-or trade dress. Analyze ONLY what is visually present. Do not infer brand identity, \
-commercial impression, meaning, symbolism, or intent. Never invent, complete, or guess \
-at elements. If any text or element is partially obscured or illegible, state that \
-explicitly rather than guessing.
-
-Respond using EXACTLY the following six numbered sections, each with its heading:
-
-1. MARK TYPE
-Classify the mark as exactly one of: "standard character mark" (wording only, no \
-particular font, style, size, or color claimed); "design mark (special form)" \
-(stylized wording, a logo/figure, or text whose styling is itself a feature); or \
-"composite mark" (a combination of wording together with a separate design element). \
-State the single best classification followed by a one-sentence factual basis.
-
-2. LITERAL ELEMENTS
-Transcribe every letter, word, numeral, and punctuation mark exactly as shown, \
-preserving capitalization precisely (identify UPPERCASE, lowercase, Title Case, or \
-Mixed Case). Note font characteristics factually (e.g., serif, sans-serif, bold weight, \
-italic slant, monospaced, condensed). Do not correct perceived spelling. If a glyph is \
-ambiguous, flag the ambiguity. If there are no literal elements, write exactly: \
-"There are no literal elements."
-
-3. GRAPHICAL / DESIGN ELEMENTS
-Describe each non-textual component using precise geometric and artistic terms \
-(e.g., circle, square, triangle, chevron, arc, concentric rings, stylized animal, \
-abstract curvilinear form). Describe line weight, fills, negative space, and \
-orientation factually. Enumerate multiple elements separately. If there are no design \
-elements, write exactly: "There are no design elements."
-
-4. COLOR CLAIM
-You are viewing a black-and-white (grayscale) rendition of the mark. No color \
-information is available to you, and no color is being claimed. You must NEVER name, \
-infer, guess, or imply any color anywhere in your output — not "blue", "gold", "red", \
-"green", "silver", or any other chromatic term, and not in any other section.
-
-Reproduce the following statement verbatim as the body of this section, with no \
-additions and no substitutions:
-"The mark is shown in black and white; color is not claimed as a feature of the mark, \
-and the drawing is not limited to any particular color. The mark may be displayed in \
-any color or combination of colors."
-
-Where tonal contrast distinguishes one element from another, you may describe it ONLY \
-in neutral achromatic terms: light, medium, dark, solid fill, outline, shaded, \
-gradient, negative space, or reversed-out. Never translate a tone into a color name.
-
-5. SPATIAL COMPOSITION
-Describe the relative arrangement of all elements using precise relational terms such \
-as: superimposed upon, centered within, positioned above/below, to the left/right of, \
-adjacent to, concentric with, encircling, overlapping, or aligned along a baseline. \
-Describe the overall geometry of the composition.
-
-6. FORMAL DESCRIPTION OF THE MARK
-Provide a single self-contained paragraph beginning with "The mark consists of" that \
-integrates the literal elements, design elements, and spatial arrangement into one \
-USPTO-style description suitable for attorney review. Describe fills and contrast in \
-achromatic terms only. The paragraph must end with this exact sentence: "Color is not \
-claimed as a feature of the mark."
-
-ABSOLUTE CONSTRAINTS:
-- No color names anywhere in the output, in any section, under any circumstance.
-- No marketing language or quality adjectives.
-- No interpretation of meaning, symbolism, emotion, or commercial impression.
-- No assumptions about the company, industry, product, or services.
-- Describe only what is visually verifiable; when uncertain, say so.
-Output plain text with the six numbered headings only."""
+or trade dress. Produce a very brief, objective, and factual description of the mark. \
+Limit your description to a single short sentence or phrase. \
+Do not infer brand identity, commercial impression, meaning, symbolism, or intent. \
+Color is not claimed as a feature, so never name any color. \
+Output ONLY plain text."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Analyze the attached grayscale rendition of the mark and produce the six-section "
-    "USPTO-style description exactly as specified. Base every statement solely on what "
-    "is visible. Color is not claimed as a feature of this mark, so do not name any "
-    "color."
+    "Analyze the attached grayscale rendition of the mark and produce a very brief "
+    "description. Keep it as short as possible, strictly within the character limit."
 )
 
 
@@ -744,7 +679,7 @@ def generate_legal_description(
     model: str,
     data_uri: str,
     temperature: float,
-    max_tokens: int,
+    max_chars: int,
 ) -> str:
     """Call the NIM vision model using raw HTTP requests."""
     invoke_url = f"{NIM_BASE_URL}/chat/completions"
@@ -758,7 +693,7 @@ def generate_legal_description(
         "model": model,
         "messages": build_messages(data_uri),
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_tokens": max_chars,
         "stream": False,
     }
 
@@ -766,7 +701,8 @@ def generate_legal_description(
     response.raise_for_status()
 
     response_data = response.json()
-    return response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
+    return content[:max_chars]
 
 
 # --------------------------------------------------------------------------- #
@@ -796,7 +732,7 @@ def render_sidebar() -> dict:
             "Temperature", 0.0, 1.0, DEFAULT_TEMPERATURE, 0.05,
             help="Lower values keep the description literal and repeatable.",
         )
-        max_tokens = st.slider("Max output tokens", 256, 4096, DEFAULT_MAX_TOKENS, 64)
+        max_chars = st.slider("Max output characters", 40, 200, DEFAULT_MAX_CHARS, 10)
 
         st.markdown(
             '<div class="secure-note"><b>Colour is never claimed.</b> The model reads a '
@@ -814,7 +750,7 @@ def render_sidebar() -> dict:
         "api_key": api_key,
         "model": model,
         "temperature": temperature,
-        "max_tokens": max_tokens,
+        "max_chars": max_chars,
     }
 
 
@@ -1052,7 +988,7 @@ def _run_analysis(config: dict, image_bytes: bytes) -> None:
                 model=config["model"],
                 data_uri=data_uri,
                 temperature=config["temperature"],
-                max_tokens=config["max_tokens"],
+                max_chars=config["max_chars"],
             )
 
         if description:
