@@ -89,7 +89,7 @@ ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install report
 SYSTEM_PROMPT: Final[str] = """You describe logos in as few characters as possible.
 Rules:
 - Output ONLY the description itself. No preamble, no labels, no quotes.
-- Start directly with what the logo IS (e.g. "Stylized spoon above bold text ZOMATO").
+- Start directly with what the logo IS (e.g. "Bitten apple icon" or "Swoosh logo above bold text NIKE").
 - NEVER use filler like "The mark features", "The logo consists of", "containing the word", "depicting a", or similar.
 - Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
 - Name visible text exactly as shown, note font style only if distinctive.
