@@ -96,13 +96,6 @@ Spatial: above, below, left of, right of, inside, overlapping.
 
 Text: quote exactly. Note style only if non-standard: italic, stencil, script, monospace.
 
-Examples:
-- Bitten apple, right of "APPLE" bold sans
-- Swoosh left of "NIKE" bold italic
-- Four colored squares in 2x2 grid, below "MICROSOFT"
-- "COCA-COLA" script wordmark
-- Hollow circle with bird inside, above "TWITTER"
-
 Rules:
 - One line. No period. No articles. Commas only. Only 80 charcters length of the whole line.
 - If only text: wordmark line.
@@ -110,7 +103,7 @@ Rules:
 - Never use : "logo", "mark", "shows", "features", "depicting"."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo. Follow the format, Rules exactly and learn from the examples."
+    "Describe this logo. Follow the format, Rules exactly."
 )
 
 
