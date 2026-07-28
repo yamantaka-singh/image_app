@@ -107,7 +107,7 @@ Rules:
 - One line. No period. No articles. Commas only.
 - If only text: wordmark line.
 - If only icon: icon line.
-- Never: "logo", "mark", "shows", "features", "depicting"."""
+- Never use : "logo", "mark", "shows", "features", "depicting"."""
 
 USER_INSTRUCTION: Final[str] = (
     "Describe this logo. Follow the format exactly."
