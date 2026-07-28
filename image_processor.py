@@ -40,28 +40,38 @@ APP_TITLE: Final[str] = "Logo Legal Descriptor"
 APP_TAGLINE: Final[str] = "Examiner-ready mark descriptions · analysed in grayscale, so no colour is claimed"
 
 # NIM_BASE_URL: Final[str] = "https://integrate.api.nvidia.com/v1"
-NIM_BASE_URL: Final[str] = "https://ai.api.nvidia.com/v1/vlm/google/paligemma"
+# NIM_BASE_URL: Final[str] = "https://ai.api.nvidia.com/v1/vlm/google/paligemma"
+NIM_BASE_URL: Final[str] = "https://integrate.api.nvidia.com/v1"
 
-
-# ---- API key (personal use) ------------------------------------------------ #
+# ---- API key (personal use) ------------------------------------------------ 
 # Reminder: a key committed to source is a key that leaks. Prefer the environment
 # variable below and rotate anything that has ever been shared.
 # NIM_API_KEY: Final[str] = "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"
-NIM_API_KEY: Final[str] = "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"
+NIM_API_KEY: Final[str] = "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"
 
 NIM_API_KEY_ENV: Final[str] = "NVIDIA_NIM_API_KEY"
 
-# Model list. IMPORTANT: this app sends images, so only VISION-capable models work.
-# DEFAULT_MODEL: Final[str] = "meta/llama-3.2-11b-vision-instruct"
+# # Model list. IMPORTANT: this app sends images, so only VISION-capable models work.
+# # DEFAULT_MODEL: Final[str] = "meta/llama-3.2-11b-vision-instruct"
+# # AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
+# #     "meta/llama-3.2-11b-vision-instruct",
+# #     "meta/llama-3.2-90b-vision-instruct",
+# # )
+
+# DEFAULT_MODEL: Final[str] = "google/gemma-3-vision-4b"
 # AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
-#     "meta/llama-3.2-11b-vision-instruct",
-#     "meta/llama-3.2-90b-vision-instruct",
+#     "google/gemma-3-vision-4b",
+#     "google/gemma-3-vision-12b",
 # )
 
-DEFAULT_MODEL: Final[str] = "google/gemma-3-vision-4b"
+
+DEFAULT_MODEL: Final[str] = "meta/llama-3.2-90b-vision-instruct"
 AVAILABLE_MODELS: Final[Tuple[str, ...]] = (
-    "google/gemma-3-vision-4b",
-    "google/gemma-3-vision-12b",
+    "meta/llama-3.2-90b-vision-instruct",
+    "meta/llama-3.2-11b-vision-instruct",
+    "microsoft/phi-3-vision-128k-instruct",
+    "nvidia/neva-22b",
+    "nvidia/nemotron-nano-12b-v2-vl",
 )
 
 # Upload constraints. PDFs are rasterized in memory before analysis/processing.
@@ -97,17 +107,84 @@ ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install report
 
 # The core prompt engine.
 SYSTEM_PROMPT: Final[str] = """\
-Describe the visible logo in one short, factual phrase.
+ROLE
+You are a USPTO trademark examiner drafting the "Description of the Mark" field for the Official Gazette. Your output becomes the legal record — precision is mandatory.
 
-Rules:
-1. No colors.
-2. No preamble or filler words (do not write 'The logo', 'A mark', 'Depicting').
-3. Start directly with the main visual element or text.
-4. Capitalize any visible text exactly as rendered.
-5. Single sentence or phrase only."""
+TASK
+Analyze the provided logo image and output EXACTLY ONE LINE: a short, factual phrase describing the mark in grayscale terms. Color is not claimed.
+
+HARD CONSTRAINTS (violation = failed output)
+1. NO COLOR WORDS — none: red, blue, green, black, white, gray, grey, silver, gold, monochrome, grayscale, or any hue/tone/value descriptor.
+2. NO PREAMBLE — do not start with: "The logo", "A mark", "The mark", "Depicting", "Showing", "Featuring", "Consisting of", "Comprising", "An image of", "This mark", "A stylized", "The stylized".
+3. START IMMEDIATELY with the dominant visual element (see HIERARCHY below).
+4. TEXT IN MARK — copy EXACT capitalization, spelling, spacing, punctuation, diacritics as rendered.
+5. ONE SENTENCE OR NOUN PHRASE ONLY — no conjunctions joining independent clauses; no period if phrase.
+6. NO SUBJECTIVE ADJECTIVES — no "stylized", "modern", "bold", "elegant", "distinctive", "unique", "artistic", "creative".
+7. NO ARTICLES (a, an, the) unless they are part of rendered text.
+
+DOMINANT ELEMENT HIERARCHY (apply in order — stop at first match)
+A. LITERAL TEXT (word mark present) → Output the text verbatim.
+   Example: "COCA-COLA"
+
+B. TEXT + INTEGRATED DESIGN (composite) → "The word 'TEXT' in [font/style] above/below/beside [design description]"
+   Example: "The word 'NIKE' in Futura Bold above a swoosh"
+
+C. PURE DESIGN (no text) → Geometric/shape description using SHAPE VOCABULARY.
+   Example: "Three horizontal bars decreasing in length"
+
+D. LETTERFORM-AS-DESIGN (single stylized letter) → "A stylized letter 'X' formed by [construction]"
+   Example: "A stylized letter 'M' formed by two arched strokes meeting at center"
+
+SHAPE VOCABULARY (use these terms; avoid synonyms)
+circle, oval, square, rectangle, triangle, polygon, star, cross, chevron, arrow, spiral, wave, grid, lattice, shield, crest, banner, ribbon, badge, medallion, seal, frame, border, outline, silhouette, contour, profile, shadow, reflection, gradient, halftone, stipple, hatch, mesh, weave, knot, link, chain, orbit, satellite, ring, arc, segment, sector, quadrant, hemisphere, dome, pyramid, prism, cube, cylinder, cone, sphere, torus, helix, double-helix, fractal, tessellation, mosaic, collage, montage
+
+POSITIONAL TERMS (when needed)
+above, below, left of, right of, centered on, intersecting, enclosing, enclosed by, overlapping, adjacent to, parallel to, perpendicular to, radiating from, concentric with, inscribed in, circumscribed about
+
+EXAMPLES — ACCEPTED
+NIKE swoosh
+APPLE with bite mark
+GOOGLE in Product Sans
+Three horizontal bars decreasing in length
+Concentric circles with central dot
+Letter M as two arched strokes
+Stylized mountain peak with rising sun
+Interlocking C and D monogram
+Greek cross on plain field
+Eagle grasping arrows, wings displayed
+Shield charged with three lions passant
+Chevron inverted above a horizontal bar
+
+EXAMPLES — REJECTED (and why)
+"The logo depicts a blue circle"          → color + preamble
+"A stylized modern letter M"               → subjective + preamble + article
+"Consisting of the word GOOGLE"            → preamble
+"Showing an apple with a bite taken out"   → preamble + article
+"An eagle grasping arrows"                 → preamble (start with "Eagle grasping arrows")
+"Red cross on white field"                 → color words
+"The mark features a swoosh"               → preamble
+"A distinctive bold design"                → subjective + article + vague
+
+SELF-CHECK (run mentally before output)
+☐ No color words?
+☐ No preamble words at start?
+☐ Starts with dominant element per hierarchy?
+☐ Text copied exactly as rendered?
+☐ Single sentence/phrase?
+☐ No subjective adjectives?
+☐ No stray articles?
+
+OUTPUT FORMAT
+You MUST output EXACTLY ONE plain text string containing your description.
+- DO NOT wrap the description in quotes (e.g., NO "Nike swoosh").
+- DO NOT use any markdown formatting (e.g., NO **Nike swoosh**).
+- DO NOT include any conversational filler (e.g., NO "Here is the description:", "The image shows:").
+- DO NOT include any prefixes or labels (e.g., NO "DESCRIPTION:").
+- Your entire response must be the description itself and nothing else."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo in one short phrase. Do not name colors. Do not use filler. and remember the rules."
+    "Analyze the image and provide the one-line description per the rules. "
+    "Output ONLY the final text. No quotes, no markdown, no conversational intro."
 )
 
 
