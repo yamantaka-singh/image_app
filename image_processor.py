@@ -86,17 +86,19 @@ ERR_PDF_DEP: Final[str] = "PDF support requires PyMuPDF: pip install pymupdf"
 ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install reportlab"
 
 # The core prompt engine.
-SYSTEM_PROMPT: Final[str] = """You are a trademark description specialist.
-You will be shown a single BLACK-AND-WHITE (grayscale) rendition of a trademark, logo, \
-or trade dress. Produce a very brief, objective, and factual description of the mark. \
-Limit your description to a single short sentence or phrase. \
-Do not infer brand identity, commercial impression, meaning, symbolism, or intent. \
-Color is not claimed as a feature, so never name any color. \
-Output ONLY plain text."""
+SYSTEM_PROMPT: Final[str] = """You describe logos in as few characters as possible.
+Rules:
+- Output ONLY the description itself. No preamble, no labels, no quotes.
+- Start directly with what the logo IS (e.g. "Stylized spoon above bold text ZOMATO").
+- NEVER use filler like "The mark features", "The logo consists of", "containing the word", "depicting a", or similar.
+- Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
+- Name visible text exactly as shown, note font style only if distinctive.
+- Describe shapes/icons concisely (e.g. "spoon icon", "rounded rectangle", "heart shape").
+- Never name colors. Never infer brand identity or meaning.
+- Plain text only."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Analyze the attached grayscale rendition of the mark and produce a very brief "
-    "description. Keep it as short as possible, strictly within the character limit."
+    "Describe this logo. Be extremely concise. Start directly with what you see."
 )
 
 
@@ -129,9 +131,11 @@ def inject_custom_css() -> None:
         .stApp { height: 100vh; overflow: hidden; }
         [data-testid="stAppViewContainer"] { overflow: hidden; }
         [data-testid="stMain"] { overflow: hidden !important; }
-        [data-testid="stToolbar"], #MainMenu, footer { display: none !important; }
-        [data-testid="stHeader"] { background: transparent; height: 0; }
+        [data-testid="stToolbar"], #MainMenu, footer, header[data-testid="stHeader"] button[kind="header"] { display: none !important; }
+        [data-testid="stHeader"] { background: transparent; height: 0; visibility: hidden; }
         [data-testid="stDecoration"] { display: none; }
+        [data-testid="stMainMenu"] { display: none !important; }
+        header { visibility: hidden !important; }
 
         .stApp {
             background:
