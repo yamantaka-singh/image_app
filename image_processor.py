@@ -228,8 +228,8 @@ def inject_custom_css() -> None:
         }
         .stButton > button:disabled { opacity: 0.4; transform: none; }
         @media (prefers-reduced-motion: reduce) {
-            .stButton > button, .stDownloadButton > button { transition: none; }
-            .stButton > button:hover, .stDownloadButton > button:hover { transform: none; }
+            .stButton > button, .stDownloadButton > button { transition: none !important; }
+            .stButton > button:hover, .stDownloadButton > button:hover { transform: none !important; }
         }
 
         /* ---- Compact uploader ------------------------------------------------ */
@@ -252,7 +252,7 @@ def inject_custom_css() -> None:
         .secure-note {
             font-size: 0.72rem; color: var(--muted); border: 1px solid var(--border);
             border-left: 3px solid var(--teal); border-radius: 8px; padding: 0.5rem 0.6rem;
-            margin-top: 0.55rem; background: rgba(58,167,154,0.04); line-height: 1.5;
+            margin-top: 0.55rem; background: var(--border); line-height: 1.5;
         }
         .secure-note b { color: var(--jade); font-weight: 600; }
 
@@ -360,11 +360,12 @@ def section_header(mark: str, title: str) -> None:
 
 
 def show_image(data, caption: str) -> None:
-    """Render an image across Streamlit versions (``width`` vs ``use_container_width``)."""
+    """Render an image natively spanning container width."""
     try:
-        st.image(data, caption=caption, width="stretch")
-    except TypeError:
         st.image(data, caption=caption, use_container_width=True)
+    except Exception:
+        # Fallback if use_container_width gets deprecated or causes issues
+        st.image(data, caption=caption)
 
 
 @contextmanager
@@ -423,9 +424,11 @@ def render_notice_strip(fallback: str) -> None:
 def resolve_api_key(sidebar_value: str) -> str:
     if sidebar_value and sidebar_value.strip():
         return sidebar_value.strip()
+    if os.environ.get(NIM_API_KEY_ENV, "").strip():
+        return os.environ.get(NIM_API_KEY_ENV, "").strip()
     if NIM_API_KEY and NIM_API_KEY.strip():
         return NIM_API_KEY.strip()
-    return os.environ.get(NIM_API_KEY_ENV, "").strip()
+    return ""
 
 
 def api_key_source(sidebar_value: str) -> str:
@@ -484,7 +487,7 @@ def _fit_to_square(image: Image.Image, edge: int, keep_proportions: bool, backgr
 
 
 def is_pdf(data: bytes, filename: str) -> bool:
-    return data[:5] == b"%PDF-" or filename.lower().endswith(".pdf")
+    return b"%PDF-" in data[:1024] or filename.lower().endswith(".pdf")
 
 
 def pdf_page_count(pdf_bytes: bytes) -> int:
@@ -497,6 +500,7 @@ def pdf_page_count(pdf_bytes: bytes) -> int:
         raise ValueError("Unable to open PDF") from exc
 
 
+@st.cache_data(show_spinner=False, max_entries=8)
 def pdf_to_image_bytes(pdf_bytes: bytes, page_index: int = 0, dpi: int = PDF_RENDER_DPI) -> bytes:
     import fitz
 
@@ -540,60 +544,28 @@ def description_to_pdf_bytes(description: str, model: str) -> bytes:
         ),
     ]
 
-    heading_pattern = re.compile(r"^\d+\.\s+[A-Z0-9 /&-]+$")
     pending: list = []
-
-    def flush() -> None:
-        text = " ".join(part.strip() for part in pending if part.strip())
-        if text:
-            story.append(Paragraph(html.escape(text), body_style))
-        pending.clear()
 
     for line in description.replace("\r\n", "\n").split("\n"):
         stripped = line.strip()
-        if heading_pattern.match(stripped):
-            flush()
-            story.append(Paragraph(html.escape(stripped), heading_style))
-        elif stripped == "":
-            flush()
-        else:
-            pending.append(line)
-    flush()
+        if stripped:
+            pending.append(stripped)
+            
+    if pending:
+        text = " ".join(pending)
+        story.append(Paragraph(html.escape(text), body_style))
 
     document.build(story)
     return buffer.getvalue()
 
 
-def prepare_image_for_analysis(
-    image_bytes: bytes,
-    filename: str,
-    max_b64_chars: int = INLINE_IMAGE_MAX_B64_CHARS,
-    max_dimension: int = ANALYSIS_MAX_DIMENSION,
-) -> str:
-    original_b64 = encode_bytes_to_base64(image_bytes)
-    if len(original_b64) <= max_b64_chars:
-        with Image.open(io.BytesIO(image_bytes)) as probe:
-            mime = detect_mime_type(filename, probe.format)
-        return f"data:{mime};base64,{original_b64}"
-
-    with Image.open(io.BytesIO(image_bytes)) as src:
-        working = _flatten_to_rgb(src)
-
-    dimension = max_dimension
-    quality = 90
-    while True:
-        candidate = working.copy()
-        candidate.thumbnail((dimension, dimension), Image.Resampling.LANCZOS)
-        buffer = io.BytesIO()
-        candidate.save(buffer, format="JPEG", quality=quality, optimize=True)
-        encoded = encode_bytes_to_base64(buffer.getvalue())
-        if len(encoded) <= max_b64_chars or dimension <= 64:
-            return f"data:image/jpeg;base64,{encoded}"
-        if quality > 55:
-            quality -= 15
-        else:
-            dimension = int(dimension * 0.75)
-            quality = 80
+def prepare_image_for_analysis(image_bytes: bytes, filename: str) -> str:
+    """Encode image_bytes directly into a data URI.
+    (Input is already guaranteed to be a 512x512 grayscale PNG from to_grayscale_analysis_bytes)
+    """
+    b64 = encode_bytes_to_base64(image_bytes)
+    mime = detect_mime_type(filename, "PNG")
+    return f"data:{mime};base64,{b64}"
 
 
 @st.cache_data(show_spinner=False, max_entries=8)
@@ -632,7 +604,7 @@ def process_image(
     if fmt == "PNG":
         # PNG keeps an alpha channel, so transparency survives the conversion.
         grayscale = source.convert("LA")
-        pad_background = (255, 0)
+        pad_background = (255, 255) # White with 255 alpha (opaque)
     else:
         white_bg = Image.new("RGB", source.size, (255, 255, 255))
         if source.mode in ("RGBA", "LA") or (source.mode == "P" and "transparency" in source.info):
@@ -705,8 +677,12 @@ def generate_legal_description(
     response.raise_for_status()
 
     response_data = response.json()
-    content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
-    return content[:max_chars]
+    choices = response_data.get("choices", [])
+    if not choices:
+        return ""
+    
+    content = choices[0].get("message", {}).get("content", "").strip()
+    return content
 
 
 # --------------------------------------------------------------------------- #
@@ -777,13 +753,14 @@ def render_mark_panel() -> Optional[bytes]:
             )
             return None
 
-        raw_bytes = uploaded.getvalue()
-        if len(raw_bytes) > MAX_UPLOAD_BYTES:
+        if uploaded.size > MAX_UPLOAD_BYTES:
             st.error(
-                f"That file is {len(raw_bytes) / 1_048_576:.1f} MB, over the "
+                f"That file is {uploaded.size / 1_048_576:.1f} MB, over the "
                 f"{MAX_UPLOAD_MB:.0f} MB limit."
             )
             return None
+            
+        raw_bytes = uploaded.getvalue()
 
         if is_pdf(raw_bytes, uploaded.name):
             result = _rasterize_pdf_upload(raw_bytes, uploaded.name)
@@ -915,7 +892,7 @@ def render_description_panel(config: dict, image_bytes: Optional[bytes]) -> None
             )
         with note_col:
             st.markdown(
-                '<div class="strip strip-mut">Six USPTO sections · colour not claimed</div>',
+                '<div class="strip strip-mut">Colour not claimed</div>',
                 unsafe_allow_html=True,
             )
 
@@ -936,7 +913,7 @@ def render_description_panel(config: dict, image_bytes: Optional[bytes]) -> None
             "Generated description",
             key="description_editor",
             placeholder=(
-                "The six-section description appears here after analysis. "
+                "The drafted description appears here after analysis. "
                 "Edits made here flow into both downloads."
             ),
         )
@@ -998,6 +975,7 @@ def _run_analysis(config: dict, image_bytes: bytes) -> None:
         if description:
             set_description(description)
             notify("ok", "Description drafted. Review it carefully before use.")
+            st.rerun()
         else:
             notify("err", "The model returned an empty response. Adjust settings and retry.")
 
