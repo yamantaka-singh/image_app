@@ -97,7 +97,7 @@ Rules:
 5. Single sentence or phrase only."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo in one short phrase. Do not name colors. Do not use filler."
+    "Describe this logo in one short phrase. Do not name colors. Do not use filler. and remember the rules."
 )
 
 
