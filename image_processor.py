@@ -95,10 +95,11 @@ Rules:
 - Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
 - Name visible text exactly as shown, note font style only if distinctive.
 - Describe shapes/icons concisely (e.g. "spoon icon", "rounded rectangle", "heart shape").
-- Plain text only."""
+- Plain text only.
+- Maximum character count is 80."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo. Be extremely concise. Start directly with what you see."
+    "Describe this logo. Be extremely concise. Start directly with what you see. Do not name any colors."
 )
 
 
