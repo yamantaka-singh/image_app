@@ -104,13 +104,13 @@ Examples:
 - Hollow circle with bird inside, above "TWITTER"
 
 Rules:
-- One line. No period. No articles. Commas only.
+- One line. No period. No articles. Commas only. Only 80 charcters length of the whole line.
 - If only text: wordmark line.
 - If only icon: icon line.
 - Never use : "logo", "mark", "shows", "features", "depicting"."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo. Follow the format exactly."
+    "Describe this logo. Follow the format, Rules exactly and learn from the examples."
 )
 
 
