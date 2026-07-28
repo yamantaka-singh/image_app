@@ -88,13 +88,13 @@ ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install report
 # The core prompt engine.
 SYSTEM_PROMPT: Final[str] = """You describe logos in as few characters as possible.
 Rules:
-- Output ONLY the description itself. No preamble, no labels, no quotes.
+- Output ONLY the description itself. No preamble, no labels, no quotes. the description should not contain any colors.
+- Never name any colors. Never infer brand identity or meaning.
 - Start directly with what the logo IS (e.g. "Bitten apple icon" or "Swoosh logo above bold text NIKE").
 - NEVER use filler like "The mark features", "The logo consists of", "containing the word", "depicting a", or similar.
 - Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
 - Name visible text exactly as shown, note font style only if distinctive.
 - Describe shapes/icons concisely (e.g. "spoon icon", "rounded rectangle", "heart shape").
-- Never name colors. Never infer brand identity or meaning.
 - Plain text only."""
 
 USER_INSTRUCTION: Final[str] = (
