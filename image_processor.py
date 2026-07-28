@@ -72,7 +72,7 @@ DEFAULT_KEEP_PROPORTIONS: Final[bool] = False
 
 # Sampling defaults.
 DEFAULT_TEMPERATURE: Final[float] = 0.10
-DEFAULT_MAX_CHARS: Final[int] = 120
+DEFAULT_MAX_TOKENS: Final[int] = 1200
 
 # User-facing fallback copy for network / auth failures.
 ERR_AUTH: Final[str] = "Authentication failed. Verify your NVIDIA NIM API key and try again."
@@ -186,7 +186,7 @@ def inject_custom_css() -> None:
             --border:   rgba(111, 211, 191, 0.16);
             --border-2: rgba(192, 132, 87, 0.28);
             --field:    #0b1413;
-            --chrome:   118px;   /* hero + page padding, reserved from the viewport */
+            --chrome:   160px;   /* hero + page padding, reserved from the viewport */
         }
 
         /* ---- Lock the page to one screen ---------------------------------- */
@@ -207,7 +207,7 @@ def inject_custom_css() -> None:
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
         .block-container {
-            padding: 0.85rem 1.5rem 0.5rem 1.5rem !important;
+            padding: 2rem 2.5rem 1.5rem 2.5rem !important;
             max-width: 100% !important;
             height: 100vh; overflow: hidden;
         }
@@ -243,7 +243,7 @@ def inject_custom_css() -> None:
         div[data-testid="stVerticalBlockBorderWrapper"] {
             background: linear-gradient(180deg, var(--panel), rgba(16,28,26,0.55));
             border: 1px solid var(--border) !important; border-radius: 13px !important;
-            padding: 0.85rem 1.05rem !important;
+            padding: 1.5rem !important;
             height: calc(100vh - var(--chrome)); overflow-y: auto; overflow-x: hidden;
             scrollbar-width: thin; scrollbar-color: var(--border) transparent;
         }
@@ -349,7 +349,7 @@ def inject_custom_css() -> None:
             border: 1px solid var(--border) !important; border-radius: 10px !important;
             font-family: 'IBM Plex Mono', monospace !important; font-size: 0.8rem !important;
             line-height: 1.55 !important;
-            height: calc(100vh - 278px) !important; min-height: 160px;
+            height: calc(100vh - 320px) !important; min-height: 160px;
         }
         [data-testid="stTextArea"] label { display: none; }
 
@@ -744,7 +744,7 @@ def generate_legal_description(
     model: str,
     data_uri: str,
     temperature: float,
-    max_chars: int,
+    max_tokens: int,
 ) -> str:
     """Call the NIM vision model using raw HTTP requests."""
     invoke_url = f"{NIM_BASE_URL}/chat/completions"
@@ -758,7 +758,7 @@ def generate_legal_description(
         "model": model,
         "messages": build_messages(data_uri),
         "temperature": temperature,
-        "max_tokens": max_chars,
+        "max_tokens": max_tokens,
         "stream": False,
     }
 
@@ -766,8 +766,7 @@ def generate_legal_description(
     response.raise_for_status()
 
     response_data = response.json()
-    content = response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
-    return content[:max_chars]
+    return response_data.get("choices", [{}])[0].get("message", {}).get("content", "").strip()
 
 
 # --------------------------------------------------------------------------- #
@@ -797,7 +796,7 @@ def render_sidebar() -> dict:
             "Temperature", 0.0, 1.0, DEFAULT_TEMPERATURE, 0.05,
             help="Lower values keep the description literal and repeatable.",
         )
-        max_chars = st.slider("Max output characters", 40, 200, DEFAULT_MAX_CHARS, 10)
+        max_tokens = st.slider("Max output tokens", 256, 4096, DEFAULT_MAX_TOKENS, 64)
 
         st.markdown(
             '<div class="secure-note"><b>Colour is never claimed.</b> The model reads a '
@@ -815,7 +814,7 @@ def render_sidebar() -> dict:
         "api_key": api_key,
         "model": model,
         "temperature": temperature,
-        "max_chars": max_chars,
+        "max_tokens": max_tokens,
     }
 
 
@@ -1053,7 +1052,7 @@ def _run_analysis(config: dict, image_bytes: bytes) -> None:
                 model=config["model"],
                 data_uri=data_uri,
                 temperature=config["temperature"],
-                max_chars=config["max_chars"],
+                max_tokens=config["max_tokens"],
             )
 
         if description:
