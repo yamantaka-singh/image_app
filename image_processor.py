@@ -99,7 +99,7 @@ Rules:
 - Maximum character count is 80."""
 
 USER_INSTRUCTION: Final[str] = (
-"Describe this logo. Be extremely concise. Start directly with what you see. Do not name any colors. and remember the rules. And give me a list of 5 variants."
+"Describe this logo. Be extremely concise. Start directly with what you see. Do not name any colors. and remember the rules. And give me a 5 short variants of the same description."
 )
 
 
