@@ -86,20 +86,31 @@ ERR_PDF_DEP: Final[str] = "PDF support requires PyMuPDF: pip install pymupdf"
 ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install reportlab"
 
 # The core prompt engine.
-SYSTEM_PROMPT: Final[str] = """You describe logos in as few characters as possible.
+SYSTEM_PROMPT: Final[str] = """Output a single line describing the logo. Max 80 characters. No colors. No brand inference.
+
+Format: [dominant visual], [spatial relations], [verbatim text if any]
+
+Dominant visual = one of: icon (describe shape: bitten apple, swoosh, three bars), wordmark (text + style: NIKE bold, GOOGLE sans), lockup (icon + text spatial: apple above TEXT, swoosh left of NIKE).
+
+Spatial: above, below, left of, right of, inside, overlapping.
+
+Text: quote exactly. Note style only if non-standard: italic, stencil, script, monospace.
+
+Examples:
+- Bitten apple, right of "APPLE" bold sans
+- Swoosh left of "NIKE" bold italic
+- Four colored squares in 2x2 grid, below "MICROSOFT"
+- "COCA-COLA" script wordmark
+- Hollow circle with bird inside, above "TWITTER"
+
 Rules:
-- Output ONLY the description itself. No preamble, no labels, no quotes. the description should not contain any colors.
-- Never name any colors. Never infer brand identity or meaning.
-- Start directly with what the logo IS (e.g. "Bitten apple icon" or "Swoosh logo above bold text NIKE").
-- NEVER use filler like "The mark features", "The logo consists of", "containing the word", "depicting a", or similar.
-- Every character counts. Be telegraphic: drop articles (a, an, the), use commas not conjunctions.
-- Name visible text exactly as shown, note font style only if distinctive.
-- Describe shapes/icons concisely (e.g. "spoon icon", "rounded rectangle", "heart shape").
-- Plain text only.
-- Maximum character count is 80."""
+- One line. No period. No articles. Commas only.
+- If only text: wordmark line.
+- If only icon: icon line.
+- Never: "logo", "mark", "shows", "features", "depicting"."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Describe this logo. Be extremely concise. Start directly with what you see. Do not name any colors."
+    "Describe this logo. Follow the format exactly."
 )
 
 
