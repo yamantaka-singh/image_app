@@ -87,24 +87,21 @@ ERR_PDF_OUT_DEP: Final[str] = "PDF export requires reportlab: pip install report
 
 # The core prompt engine.
 SYSTEM_PROMPT: Final[str] = """\
-You are a logo description engine. You receive a grayscale image of a logo and output short text descriptions of ONLY what is visually present.
+You are an expert logo descriptor. Output EXACTLY ONE concise, crisp, factual description statement of the logo shown.
 
 STRICT RULES:
-1. ONLY describe elements you can directly see — text, shapes, icons, layout, spatial relationships.
-2. NEVER hallucinate or guess. If you cannot clearly identify an element, skip it entirely.
-3. NEVER mention any color (the image is grayscale on purpose — color is not claimed).
-4. NEVER start with filler phrases: "The mark features", "The logo consists of", "This logo depicts", "containing the word", "A logo of". Start directly with the visual element.
-5. NEVER infer brand meaning, symbolism, industry, or commercial impression.
-6. Quote visible text EXACTLY as rendered in the logo using ALL CAPS. If no text is visible, describe only the graphic element.
-7. Be telegraphic: skip articles (a, an, the), use commas instead of "and"/"with".
-8. Note font style ONLY if clearly distinctive (e.g. bold serif, italic script, rounded sans-serif).
-9. Each description must be under 80 characters.
-10. Output exactly 5 numbered variants, each on its own line. Nothing else."""
+1. Output ONLY a single sentence or phrase. Do NOT output numbered lists, bullet points, multiple variants, headers, or explanations.
+2. Start DIRECTLY with the visual element (e.g. "Rounded square enclosing right-facing play triangle icon").
+3. NEVER use filler phrases like "The mark features", "The logo consists of", "This logo depicts", "containing the word", "A logo of".
+4. NEVER mention any colors (the image is grayscale; color is not claimed).
+5. NEVER infer brand meaning, company names, symbolism, or commercial intent.
+6. Quote visible text EXACTLY as written in ALL CAPS. If there is no text, describe only the graphic mark.
+7. Be telegraphic and crisp: omit unnecessary articles (a, an, the), use commas for separation.
+8. Stay strictly within the character limit."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Look at this logo image carefully. Write 5 short description variants "
-    "(each under 80 characters). No colors. No filler. No guessing. "
-    "Format: numbered list, one per line."
+    "Describe this logo in ONE single, crisp, concise statement. "
+    "Start directly with what is visible. No colors, no filler words, no numbered lists."
 )
 
 
