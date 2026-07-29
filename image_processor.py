@@ -146,7 +146,9 @@ Exmaples Accepted:
 - The word "NiKe" in Futura Bold above a swoosh
 - Three horizontal bars decreasing in length
 - The word "Starbucks" in Helvetica Bold above a mermaid
-
+- "Hand holding a pen with expressions "Charcha Aaj Ki" "www.charchaaajki.in" and "Sachche Aur Teekhe Tevaron Ke Saath"
+- "The letters 'H' and 'K' form a shield-like design with a smiling child figure and the expression 'HAPPY KIDDO TV'."
+- "Portrait of a man with expressions "LAXMANJEE" "PRIDE OF HIMACHAL" "NIMKEE" "GUILT-FREE SNACKING" and numerals "1978"."
 
 EXAMPLES — REJECTED (and why)
 "The logo depicts a blue circle"          → color + preamble
