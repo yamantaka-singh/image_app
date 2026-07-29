@@ -91,7 +91,7 @@ DEFAULT_EXPORT_FORMAT: Final[str] = "PDF"
 DEFAULT_KEEP_PROPORTIONS: Final[bool] = False
 
 # Sampling defaults.
-DEFAULT_TEMPERATURE: Final[float] = 0.10
+DEFAULT_TEMPERATURE: Final[float] = 0.05
 DEFAULT_MAX_CHARS: Final[int] = 80
 
 # User-facing fallback copy for network / auth failures.
@@ -128,7 +128,7 @@ A. LITERAL TEXT (word mark present) → Output the text verbatim.
    Example: "COCA-COLA"
 
 B. TEXT + INTEGRATED DESIGN (composite) → "The word 'TEXT' in [font/style] above/below/beside [design description]"
-   Example: "The word 'NIKE' in Futura Bold above a swoosh"
+   Example: "The word 'NIKE' above a swoosh"
 
 C. PURE DESIGN (no text) → Geometric/shape description using SHAPE VOCABULARY.
    Example: "Three horizontal bars decreasing in length"
@@ -143,31 +143,12 @@ POSITIONAL TERMS (when needed)
 above, below, left of, right of, centered on, intersecting, enclosing, enclosed by, overlapping, adjacent to, parallel to, perpendicular to, radiating from, concentric with, inscribed in, circumscribed about
 
 Exmaples Accepted:
-- The word "NiKe" in Futura Bold above a swoosh
+- The word "NiKe" above a swoosh
 - Three horizontal bars decreasing in length
-- The word "Starbucks" in Helvetica Bold above a mermaid
+- The word "Starbucks" in above a mermaid
 - "Hand holding a pen with expressions "Charcha Aaj Ki" "www.charchaaajki.in" and "Sachche Aur Teekhe Tevaron Ke Saath"
 - "The letters 'H' and 'K' form a shield-like design with a smiling child figure and the expression 'HAPPY KIDDO TV'."
 - "Portrait of a man with expressions "LAXMANJEE" "PRIDE OF HIMACHAL" "NIMKEE" "GUILT-FREE SNACKING" and numerals "1978"."
-
-EXAMPLES — REJECTED (and why)
-"The logo depicts a blue circle"          → color + preamble
-"A stylized modern letter M"               → subjective + preamble + article
-"Consisting of the word GOOGLE"            → preamble
-"Showing an apple with a bite taken out"   → preamble + article
-"An eagle grasping arrows"                 → preamble (start with "Eagle grasping arrows")
-"Red cross on white field"                 → color words
-"The mark features a swoosh"               → preamble
-"A distinctive bold design"                → subjective + article + vague
-
-SELF-CHECK (run mentally before output)
-☐ No color words?
-☐ No preamble words at start?
-☐ Starts with dominant element per hierarchy?
-☐ Text copied exactly as rendered?
-☐ Single sentence/phrase?
-☐ No subjective adjectives?
-☐ No stray articles?
 
 OUTPUT FORMAT
 You MUST output EXACTLY ONE plain text string containing your description.
@@ -179,7 +160,7 @@ You MUST output EXACTLY ONE plain text string containing your description.
 - Do not include colors."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Analyze the image and provide the one-line description per the rules. Do not use the word stylized and do not use color names."
+    "Analyze the image and provide the one-line description per the rules. Do not use the word stylized and output should not have any color names."
     "Output ONLY the final text. Do not wrap the entire description in quotes, no markdown, no conversational intro."
 )
 
