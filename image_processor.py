@@ -179,7 +179,7 @@ You MUST output EXACTLY ONE plain text string containing your description.
 - Do not include colors."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Analyze the image and provide the one-line description per the rules. Do not use the word stylized"
+    "Analyze the image and provide the one-line description per the rules. Do not use the word stylized and do not use color names."
     "Output ONLY the final text. Do not wrap the entire description in quotes, no markdown, no conversational intro."
 )
 
