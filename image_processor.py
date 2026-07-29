@@ -117,10 +117,11 @@ HARD CONSTRAINTS (violation = failed output)
 1. NO COLOR WORDS — none: red, blue, green, black, white, gray, grey, silver, gold, monochrome, grayscale, or any hue/tone/value descriptor.
 2. NO PREAMBLE — do not start with: "The logo", "A mark", "The mark", "Depicting", "Showing", "Featuring", "Consisting of", "Comprising", "An image of", "This mark", "A stylized", "The stylized".
 3. START IMMEDIATELY with the dominant visual element (see HIERARCHY below).
-4. TEXT IN MARK — copy EXACT capitalization, spelling, spacing, punctuation, diacritics as rendered.
+4. TEXT IN MARK — If the logo has any text, it MUST be mentioned in the description. Copy EXACT capitalization, spelling, spacing, punctuation, diacritics as rendered.
 5. ONE SENTENCE OR NOUN PHRASE ONLY — no conjunctions joining independent clauses; no period if phrase.
 6. NO SUBJECTIVE ADJECTIVES — no "stylized", "modern", "bold", "elegant", "distinctive", "unique", "artistic", "creative".
 7. NO ARTICLES (a, an, the) unless they are part of rendered text.
+8. LENGTH — The length should be around 80 characters, and the maximum length MUST NOT exceed 100 characters.
 
 DOMINANT ELEMENT HIERARCHY (apply in order — stop at first match)
 A. LITERAL TEXT (word mark present) → Output the text verbatim.
