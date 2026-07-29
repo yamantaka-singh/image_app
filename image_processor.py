@@ -195,226 +195,480 @@ def inject_custom_css() -> None:
     st.markdown(
         """
         <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
+        /* ===================================================================
+           Design tokens
+           Palette: press-black greens (Official Gazette ink), jade for live
+           state, copper for the stamped/registered accent.
+           =================================================================== */
         :root {
-            --ink:      #0c1413;
-            --ink-2:    #0a100f;
-            --panel:    #101c1a;
-            --paper:    #eef2ec;
-            --muted:    #93a39d;
+            --ink:      #08100f;
+            --ink-2:    #050a09;
+            --panel:    #0e1a18;
+            --panel-2:  rgba(8, 15, 14, 0.55);
+            --paper:    #ecf2ee;
+            --muted:    #8ea19b;
+            --faint:    #61736e;
             --teal:     #3aa79a;
             --jade:     #6fd3bf;
-            --copper:   #c08457;
+            --copper:   #c9915f;
             --border:   rgba(111, 211, 191, 0.16);
-            --border-2: rgba(192, 132, 87, 0.28);
-            --field:    #0b1413;
-            --chrome:   160px;   /* hero + page padding, reserved from the viewport */
+            --border-2: rgba(201, 145, 95, 0.28);
+            --border-3: rgba(111, 211, 191, 0.34);
+            --field:    #0a1312;
+            --well:     #081110;
+            --rule:     rgba(111, 211, 191, 0.055);
+            --chrome:   188px;  /* hero + page padding reserved from viewport */
+            --ease:     cubic-bezier(0.22, 1, 0.36, 1);
+
+            /* Print registration mark — the recurring motif of this interface */
+            --regmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cg fill='none' stroke='%236fd3bf' stroke-opacity='0.34' stroke-width='1'%3E%3Cpath d='M9 1.5v5M9 11.5v5M1.5 9h5M11.5 9h5'/%3E%3Ccircle cx='9' cy='9' r='3.2'/%3E%3C/g%3E%3C/svg%3E");
         }
 
-        /* ---- Lock the page to one screen ---------------------------------- */
+        /* ---- Page frame: one screen, no document scroll -------------------- */
         html, body { overflow: hidden !important; }
         .stApp { height: 100vh; overflow: hidden; }
         [data-testid="stAppViewContainer"] { overflow: hidden; }
         [data-testid="stMain"] { overflow: hidden !important; }
-        [data-testid="stToolbar"], #MainMenu, footer, header[data-testid="stHeader"] button[kind="header"] { display: none !important; }
-        [data-testid="stHeader"] { background: transparent; height: 0; visibility: hidden; }
-        [data-testid="stDecoration"] { display: none; }
-        [data-testid="stMainMenu"] { display: none !important; }
-        header { visibility: hidden !important; }
+
+        [data-testid="stToolbar"], [data-testid="stDecoration"],
+        [data-testid="stStatusWidget"], [data-testid="stMainMenu"],
+        #MainMenu, footer { display: none !important; }
+        [data-testid="stHeader"] { background: transparent !important; height: 0 !important; }
 
         .stApp {
             background:
-                radial-gradient(1100px 520px at 12% -12%, #10322d 0%, transparent 58%),
-                radial-gradient(900px 460px at 112% 6%, #17201c 0%, transparent 55%),
+                radial-gradient(1200px 560px at 10% -14%, #0f342e 0%, transparent 60%),
+                radial-gradient(880px 440px at 108% 4%, #1a2119 0%, transparent 56%),
                 linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
             color: var(--paper);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
+
+        /* Ambient halftone — the Gazette printed marks as dots, never colour */
+        .stApp::before {
+            content: ''; position: fixed; inset: -20%; pointer-events: none; z-index: 0;
+            background-image: radial-gradient(rgba(111,211,191,0.06) 1px, transparent 1.3px);
+            background-size: 24px 24px;
+            -webkit-mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 78%);
+            mask-image: radial-gradient(80% 60% at 50% 0%, #000 0%, transparent 78%);
+            animation: drift 120s linear infinite;
+        }
+        /* Slow ambient breath so the screen is never completely static */
+        .stApp::after {
+            content: ''; position: fixed; pointer-events: none; z-index: 0;
+            width: 46vw; height: 46vw; left: -12vw; top: -18vw; border-radius: 50%;
+            background: radial-gradient(circle, rgba(58,167,154,0.10), transparent 68%);
+            filter: blur(30px); animation: breathe 18s ease-in-out infinite;
+        }
+        [data-testid="stAppViewContainer"], [data-testid="stSidebar"] { position: relative; z-index: 1; }
+
+        @keyframes drift    { to { background-position: 240px 240px; } }
+        @keyframes breathe  { 0%,100% { opacity: .55; transform: scale(1); }
+                              50%     { opacity: .95; transform: scale(1.09); } }
+        @keyframes sheen    { 0%,100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
+        @keyframes spin     { to { transform: rotate(360deg); } }
+        @keyframes rise     { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+        @keyframes fade     { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes pulse    { 0%   { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+                              70%  { box-shadow: 0 0 0 6px transparent; opacity: .75; }
+                              100% { box-shadow: 0 0 0 0 transparent; opacity: 1; } }
+        @keyframes scanpass { from { background-position: 190% 0; } to { background-position: -90% 0; } }
+        @keyframes shimmer  { from { background-position: 190% 0; } to { background-position: -60% 0; } }
+
         .block-container {
-            padding: 2rem 2.5rem 1.5rem 2.5rem !important;
+            padding: 2.7rem 2.4rem 1.4rem 2.4rem !important;
             max-width: 100% !important;
             height: 100vh; overflow: hidden;
         }
 
-        /* ---- Compact hero bar ---------------------------------------------- */
+        /* ---- Hero ---------------------------------------------------------- */
         .hero {
             position: relative; display: flex; align-items: center; justify-content: space-between;
-            gap: 1.5rem; border: 1px solid var(--border-2); border-radius: 12px;
-            padding: 0.7rem 1.15rem; margin-bottom: 0.7rem;
-            background: linear-gradient(100deg, rgba(58,167,154,0.07), rgba(12,20,19,0));
+            gap: 1.4rem; border: 1px solid var(--border-2); border-radius: 14px;
+            padding: 0.62rem 1.15rem; margin-bottom: 0.7rem;
+            background:
+                linear-gradient(100deg, rgba(58,167,154,0.09), rgba(8,16,15,0) 62%),
+                linear-gradient(180deg, rgba(236,242,238,0.02), transparent);
+            animation: rise 0.5s var(--ease) both;
         }
-        .hero-left { display: flex; align-items: baseline; gap: 0.85rem; min-width: 0; }
+        .hero-left { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+
+        /* The seal: a registered mark inside a slowly turning dashed ring */
+        .hero-seal {
+            position: relative; flex: none; width: 34px; height: 34px;
+            display: grid; place-items: center;
+            font-family: 'Fraunces', serif; font-size: 0.92rem; color: var(--copper);
+        }
+        .hero-seal::before {
+            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            border: 1px dashed var(--border-2); animation: spin 34s linear infinite;
+        }
+        .hero-seal::after {
+            content: ''; position: absolute; inset: 5px; border-radius: 50%;
+            border: 1px solid var(--border);
+        }
+
         .hero-title {
-            font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.42rem; line-height: 1;
-            margin: 0; letter-spacing: -0.01em; white-space: nowrap;
+            font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.4rem; line-height: 1.1;
+            margin: 0; letter-spacing: -0.015em; white-space: nowrap;
             background: linear-gradient(100deg, var(--paper) 8%, var(--jade) 45%, var(--teal) 68%, var(--paper) 96%);
             background-size: 240% 100%; -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent; animation: sheen 9s ease-in-out infinite;
+            -webkit-text-fill-color: transparent; animation: sheen 11s ease-in-out infinite;
         }
-        .hero-badge {
-            font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.3em;
-            color: var(--copper); text-transform: uppercase; white-space: nowrap;
+        .hero-eyebrow {
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.28em;
+            color: var(--copper); text-transform: uppercase; margin: 0.15rem 0 0 0; white-space: nowrap;
         }
-        .hero-sub {
-            color: var(--muted); font-size: 0.78rem; margin: 0; text-align: right;
-            line-height: 1.35; overflow: hidden;
+        .hero-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; min-width: 0; }
+        .hero-pill {
+            display: inline-flex; align-items: center; gap: 0.45rem;
+            border: 1px solid var(--border); border-radius: 999px;
+            padding: 0.16rem 0.62rem; font-size: 0.72rem; color: var(--paper);
+            background: rgba(58,167,154,0.07); white-space: nowrap; max-width: 100%;
+            overflow: hidden; text-overflow: ellipsis;
         }
-        .hero-sub b { color: var(--jade); font-weight: 500; }
-        @keyframes sheen { 0%,100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
-        @media (prefers-reduced-motion: reduce) { .hero-title { animation: none; } }
+        .hero-pill .beacon {
+            flex: none; width: 6px; height: 6px; border-radius: 50%;
+            background: var(--jade); color: rgba(111,211,191,0.5);
+            animation: pulse 2.6s ease-out infinite;
+        }
+        .hero-note { color: var(--faint); font-size: 0.7rem; margin: 0; white-space: nowrap; }
 
-        /* ---- Panels fill the remaining height ------------------------------- */
+        /* ---- Panels -------------------------------------------------------- */
         div[data-testid="stVerticalBlockBorderWrapper"] {
-            background: linear-gradient(180deg, var(--panel), rgba(16,28,26,0.55));
-            border: 1px solid var(--border) !important; border-radius: 13px !important;
-            padding: 1.5rem !important;
+            position: relative;
+            background:
+                var(--regmark), var(--regmark), var(--regmark), var(--regmark),
+                linear-gradient(180deg, var(--panel), var(--panel-2));
+            background-repeat: no-repeat;
+            background-size: 18px 18px, 18px 18px, 18px 18px, 18px 18px, cover;
+            background-position:
+                7px 7px, calc(100% - 7px) 7px,
+                7px calc(100% - 7px), calc(100% - 7px) calc(100% - 7px);
+            border: 1px solid var(--border) !important; border-radius: 14px !important;
+            padding: 1.35rem 1.45rem !important;
             height: calc(100vh - var(--chrome)); overflow-y: auto; overflow-x: hidden;
             scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+            box-shadow: inset 0 1px 0 rgba(236,242,238,0.035), 0 22px 50px -40px #000;
+            animation: rise 0.52s var(--ease) both; animation-delay: 0.07s;
         }
         div[data-testid="stVerticalBlockBorderWrapper"]::-webkit-scrollbar { width: 6px; }
         div[data-testid="stVerticalBlockBorderWrapper"]::-webkit-scrollbar-thumb {
             background: var(--border); border-radius: 3px;
         }
+        div[data-testid="stVerticalBlockBorderWrapper"]::-webkit-scrollbar-thumb:hover { background: var(--border-3); }
 
-        /* ---- Section headers ------------------------------------------------ */
-        .sec { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.5rem 0; }
+        /* ---- Section headers ----------------------------------------------- */
+        .sec { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.15rem 0; }
         .sec-mark {
-            font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--teal);
-            border: 1px solid var(--border); border-radius: 5px; padding: 0.08rem 0.4rem;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; font-weight: 500;
+            color: var(--faint); border: 1px solid var(--border); border-radius: 6px;
+            padding: 0.1rem 0.42rem; flex: none;
+            transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
         }
-        .sec-title { font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.05rem; color: var(--paper); }
-        .sec-sub { color: var(--muted); font-size: 0.76rem; margin: -0.25rem 0 0.6rem 0; line-height: 1.45; }
-        .strip { font-size: 0.76rem; line-height: 1.3; min-height: 1.3rem; margin: 0.25rem 0 0.3rem 0; }
+        .sec-title {
+            font-family: 'Fraunces', serif; font-weight: 600; font-size: 1.02rem;
+            color: var(--paper); white-space: nowrap;
+        }
+        .sec-rule { flex: 1 1 auto; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+        .sec-active .sec-mark { color: var(--jade); border-color: var(--border-3); }
+        .sec-done   .sec-mark { color: var(--copper); border-color: var(--border-2); }
+
+        .sec-sub { color: var(--muted); font-size: 0.75rem; margin: 0 0 0.5rem 0; line-height: 1.5; }
+
+        /* Metadata chips — constraints stated once, up front */
+        .chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.35rem 0 0.5rem 0; }
+        .chip {
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.63rem; letter-spacing: 0.04em;
+            color: var(--muted); border: 1px solid var(--border); border-radius: 5px;
+            padding: 0.1rem 0.4rem; background: rgba(58,167,154,0.04); white-space: nowrap;
+        }
+        .chip-live { color: var(--jade); border-color: var(--border-3); }
+
+        /* ---- Status strip --------------------------------------------------- */
+        .strip {
+            display: flex; align-items: center; gap: 0.45rem;
+            font-size: 0.75rem; line-height: 1.35; min-height: 1.5rem;
+            margin: 0.2rem 0 0.35rem 0; animation: fade 0.35s var(--ease) both;
+        }
+        .strip-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        .strip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .strip-ok  { color: var(--jade); }
+        .strip-ok  .strip-dot { animation: pulse 2.4s ease-out infinite; }
         .strip-err { color: var(--copper); }
         .strip-mut { color: var(--muted); }
 
-        /* ---- Buttons --------------------------------------------------------- */
-        .stButton > button, .stDownloadButton > button {
-            width: 100%; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.84rem;
-            border-radius: 9px; padding: 0.42rem 0.8rem; min-height: 0;
-            transition: transform 0.16s ease, box-shadow 0.24s ease, filter 0.2s ease;
+        /* ---- Empty state ---------------------------------------------------- */
+        .empty {
+            border: 1px dashed var(--border); border-radius: 12px;
+            padding: 1.1rem 1rem; text-align: center; margin-top: 0.5rem;
+            background: rgba(58,167,154,0.025);
+            animation: fade 0.45s var(--ease) both;
         }
-        .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"] {
-            color: #06110f; background: linear-gradient(115deg, var(--jade), var(--teal));
-            border: 0; box-shadow: 0 8px 22px -14px rgba(58,167,154,0.7);
+        .empty-mark {
+            width: 40px; height: 40px; margin: 0 auto 0.55rem auto; border-radius: 50%;
+            border: 1px solid var(--border); display: grid; place-items: center;
+            color: var(--teal); font-size: 1.05rem;
+            animation: breathe 6s ease-in-out infinite;
+        }
+        .empty-title {
+            font-family: 'Fraunces', serif; font-size: 0.92rem; color: var(--paper);
+            margin: 0 0 0.25rem 0; font-weight: 500;
+        }
+        .empty-body { color: var(--muted); font-size: 0.74rem; line-height: 1.55; margin: 0; }
+
+        /* ---- Buttons -------------------------------------------------------- */
+        .stButton > button, .stDownloadButton > button {
+            position: relative; overflow: hidden; width: 100%;
+            font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.82rem;
+            letter-spacing: 0.005em; border-radius: 10px; padding: 0.46rem 0.8rem; min-height: 0;
+            transition: transform 0.18s var(--ease), box-shadow 0.28s var(--ease),
+                        filter 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+        }
+        .stButton > button[kind="primary"], .stDownloadButton > button[kind="primary"],
+        button[data-testid="stBaseButton-primary"] {
+            color: #05100e !important;
+            background: linear-gradient(115deg, var(--jade), var(--teal)) !important;
+            border: 0 !important; box-shadow: 0 10px 26px -16px rgba(58,167,154,0.85);
+        }
+        .stButton > button[kind="primary"]::after, .stDownloadButton > button[kind="primary"]::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+            background: linear-gradient(112deg, transparent 34%, rgba(255,255,255,0.34) 50%, transparent 66%);
+            background-size: 250% 100%; transition: opacity 0.18s var(--ease);
         }
         .stButton > button[kind="primary"]:hover, .stDownloadButton > button[kind="primary"]:hover {
-            transform: translateY(-1px); filter: brightness(1.05);
+            transform: translateY(-1.5px); filter: brightness(1.06);
+            box-shadow: 0 16px 32px -16px rgba(58,167,154,0.95);
         }
-        .stButton > button[kind="secondary"], .stDownloadButton > button[kind="secondary"] {
-            color: var(--paper); background: rgba(58,167,154,0.06); border: 1px solid var(--border);
+        .stButton > button[kind="primary"]:hover::after, .stDownloadButton > button[kind="primary"]:hover::after {
+            opacity: 1; animation: shimmer 1.15s var(--ease);
+        }
+        .stButton > button[kind="secondary"], .stDownloadButton > button[kind="secondary"],
+        button[data-testid="stBaseButton-secondary"] {
+            color: var(--paper) !important; background: rgba(58,167,154,0.06) !important;
+            border: 1px solid var(--border) !important;
         }
         .stButton > button[kind="secondary"]:hover, .stDownloadButton > button[kind="secondary"]:hover {
-            border-color: var(--jade); color: var(--jade);
+            border-color: var(--border-3) !important; color: var(--jade) !important;
+            transform: translateY(-1.5px); background: rgba(58,167,154,0.10) !important;
         }
+        .stButton > button:active, .stDownloadButton > button:active { transform: translateY(0); }
         .stButton > button:focus-visible, .stDownloadButton > button:focus-visible {
             outline: 2px solid var(--jade); outline-offset: 2px;
         }
-        .stButton > button:disabled { opacity: 0.4; transform: none; }
-        @media (prefers-reduced-motion: reduce) {
-            .stButton > button, .stDownloadButton > button { transition: none !important; }
-            .stButton > button:hover, .stDownloadButton > button:hover { transform: none !important; }
+        .stButton > button:disabled, .stDownloadButton > button:disabled {
+            opacity: 0.34; transform: none; box-shadow: none; filter: grayscale(0.4);
         }
+        .stButton > button:disabled::after { display: none; }
 
-        /* ---- Compact uploader ------------------------------------------------ */
+        /* ---- Uploader -------------------------------------------------------- */
         [data-testid="stFileUploaderDropzone"] {
             background: rgba(58,167,154,0.04); border: 1px dashed var(--border-2);
-            border-radius: 10px; padding: 0.45rem 0.7rem !important; min-height: 0 !important;
+            border-radius: 11px; padding: 0.55rem 0.75rem !important; min-height: 0 !important;
+            transition: border-color 0.22s var(--ease), background 0.22s var(--ease),
+                        box-shadow 0.28s var(--ease);
+        }
+        [data-testid="stFileUploaderDropzone"]:hover {
+            border-color: var(--border-3); background: rgba(58,167,154,0.08);
+            box-shadow: 0 0 0 4px rgba(58,167,154,0.06);
         }
         [data-testid="stFileUploaderDropzoneInstructions"] { padding: 0 !important; }
         [data-testid="stFileUploaderDropzoneInstructions"] small,
         [data-testid="stFileUploaderDropzoneInstructions"] svg { display: none !important; }
-        [data-testid="stFileUploaderDropzoneInstructions"] span { color: var(--muted) !important; font-size: 0.78rem; }
-        [data-testid="stFileUploaderFile"] { color: var(--paper); font-size: 0.75rem; padding: 0.2rem 0; }
+        [data-testid="stFileUploaderDropzoneInstructions"] span {
+            color: var(--muted) !important; font-size: 0.77rem;
+        }
+        [data-testid="stFileUploaderFile"] { color: var(--paper); font-size: 0.74rem; padding: 0.2rem 0; }
+        [data-testid="stFileUploaderFile"] small { color: var(--faint) !important; }
 
-        /* ---- Sidebar ---------------------------------------------------------- */
+        /* ---- Sidebar --------------------------------------------------------- */
         [data-testid="stSidebar"] {
-            background: linear-gradient(180deg, #0b1514, #0a100f); border-right: 1px solid var(--border);
+            background: linear-gradient(180deg, #0a1413, #070d0c);
+            border-right: 1px solid var(--border);
         }
         [data-testid="stSidebar"] .block-container { height: auto; }
-        [data-testid="stSidebarUserContent"] { padding-top: 2.2rem; }
+        [data-testid="stSidebarUserContent"] { padding-top: 2.1rem; }
+
+        /* The header is hidden, so the sidebar toggle is restored as a labelled
+           control — otherwise the API key panel is unreachable. */
+        [data-testid="stSidebarCollapsedControl"] {
+            visibility: visible !important; opacity: 1 !important;
+            position: fixed !important; top: 0.5rem !important; left: 0.9rem !important; z-index: 999;
+            display: flex !important; align-items: center; gap: 0.4rem;
+            padding: 0.1rem 0.6rem 0.1rem 0.1rem; border-radius: 999px;
+            background: rgba(10,19,18,0.9); border: 1px solid var(--border);
+            transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
+        }
+        [data-testid="stSidebarCollapsedControl"]:hover {
+            border-color: var(--border-3); transform: translateY(-1px);
+        }
+        [data-testid="stSidebarCollapsedControl"]::after {
+            content: 'Settings'; font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem;
+            letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+        }
+        [data-testid="stSidebarCollapsedControl"] button,
+        [data-testid="stSidebarCollapseButton"] button {
+            color: var(--jade) !important; background: transparent !important; border: 0 !important;
+        }
+
         .secure-note {
-            font-size: 0.72rem; color: var(--muted); border: 1px solid var(--border);
-            border-left: 3px solid var(--teal); border-radius: 8px; padding: 0.5rem 0.6rem;
-            margin-top: 0.55rem; background: var(--border); line-height: 1.5;
+            font-size: 0.71rem; color: var(--muted); border: 1px solid var(--border);
+            border-left: 2px solid var(--teal); border-radius: 9px; padding: 0.5rem 0.65rem;
+            margin-top: 0.55rem; background: rgba(58,167,154,0.05); line-height: 1.55;
         }
         .secure-note b { color: var(--jade); font-weight: 600; }
 
         /* ---- Inputs ----------------------------------------------------------- */
         .stTextInput input, .stNumberInput input {
             background: var(--field) !important; color: var(--paper) !important;
-            border: 1px solid var(--border) !important; border-radius: 8px !important;
-            font-size: 0.82rem !important;
+            border: 1px solid var(--border) !important; border-radius: 9px !important;
+            font-size: 0.81rem !important;
+            transition: border-color 0.2s var(--ease), box-shadow 0.24s var(--ease);
+        }
+        .stTextInput input:focus, .stNumberInput input:focus {
+            border-color: var(--border-3) !important;
+            box-shadow: 0 0 0 3px rgba(58,167,154,0.12) !important;
         }
         div[data-baseweb="select"] > div {
             background: var(--field) !important; border-color: var(--border) !important;
-            border-radius: 8px !important; color: var(--paper) !important; font-size: 0.82rem !important;
-            min-height: 2.1rem !important;
+            border-radius: 9px !important; color: var(--paper) !important;
+            font-size: 0.81rem !important; min-height: 2.1rem !important;
+            transition: border-color 0.2s var(--ease);
         }
+        div[data-baseweb="select"] > div:hover { border-color: var(--border-3) !important; }
         div[data-baseweb="select"] svg { fill: var(--muted); }
-        [data-baseweb="popover"] [role="listbox"] { background: #0d1817 !important; border: 1px solid var(--border) !important; }
-        [data-baseweb="popover"] [role="option"] { color: var(--paper) !important; font-size: 0.82rem; }
+        [data-baseweb="popover"] [role="listbox"] {
+            background: #0b1615 !important; border: 1px solid var(--border) !important;
+            border-radius: 10px !important;
+        }
+        [data-baseweb="popover"] [role="option"] { color: var(--paper) !important; font-size: 0.81rem; }
         [data-baseweb="popover"] [role="option"]:hover { background: rgba(58,167,154,0.14) !important; }
         label, .stCheckbox label p, [data-testid="stWidgetLabel"] p {
-            color: var(--paper) !important; font-size: 0.78rem !important; margin-bottom: 0.15rem !important;
+            color: var(--paper) !important; font-size: 0.77rem !important;
+            margin-bottom: 0.15rem !important;
         }
-        [data-testid="stCaptionContainer"] p { color: var(--muted) !important; font-size: 0.72rem !important; }
-        [data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"] { background: var(--jade); }
+        [data-testid="stCaptionContainer"] p { color: var(--muted) !important; font-size: 0.71rem !important; }
+        [data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"] {
+            background: var(--jade); transition: box-shadow 0.2s var(--ease);
+        }
+        [data-testid="stSlider"] [data-baseweb="slider"] div[role="slider"]:hover {
+            box-shadow: 0 0 0 6px rgba(58,167,154,0.16);
+        }
         [data-testid="stSlider"] [data-testid="stTickBar"] { display: none; }
-        /* align the proportions checkbox with the neighbouring select */
         .align-check { margin-top: 1.5rem; }
         [data-testid="stElementContainer"] { margin-bottom: 0 !important; }
-        [data-testid="stVerticalBlock"] { gap: 0.45rem !important; }
+        [data-testid="stVerticalBlock"] { gap: 0.5rem !important; }
 
-        /* ---- Description editor fills the panel -------------------------------- */
+        /* ---- Description editor: a ruled register page ------------------------ */
         .stTextArea textarea {
-            background: #0a1211 !important; color: var(--paper) !important;
-            border: 1px solid var(--border) !important; border-radius: 10px !important;
-            font-family: 'IBM Plex Mono', monospace !important; font-size: 0.8rem !important;
-            line-height: 1.55 !important;
-            height: calc(100vh - 320px) !important; min-height: 160px;
+            background-color: var(--well) !important; color: var(--paper) !important;
+            background-image: repeating-linear-gradient(
+                to bottom, transparent 0 23px, var(--rule) 23px 24px);
+            background-attachment: local;
+            border: 1px solid var(--border) !important; border-radius: 11px !important;
+            font-family: 'IBM Plex Mono', monospace !important;
+            font-size: 0.8rem !important; line-height: 24px !important;
+            padding: 0.75rem 0.85rem !important;
+            height: calc(100vh - 436px) !important; min-height: 140px;
+            transition: border-color 0.2s var(--ease), box-shadow 0.26s var(--ease);
         }
+        .stTextArea textarea:focus {
+            border-color: var(--border-3) !important;
+            box-shadow: 0 0 0 3px rgba(58,167,154,0.12) !important;
+        }
+        .stTextArea textarea::placeholder { color: var(--faint) !important; }
         [data-testid="stTextArea"] label { display: none; }
 
-        /* ---- Code, popover, alerts, images -------------------------------------- */
+        .counter {
+            display: flex; justify-content: flex-end; gap: 0.4rem;
+            font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem;
+            color: var(--faint); margin: 0.2rem 0 0.35rem 0;
+        }
+        .counter-over { color: var(--copper); }
+
+        /* ---- Loading: a scanning pass over the mark --------------------------- */
+        [data-testid="stSpinner"] {
+            position: relative; overflow: hidden;
+            border: 1px solid var(--border); border-radius: 10px;
+            padding: 0.45rem 0.7rem; background: rgba(58,167,154,0.05);
+        }
+        [data-testid="stSpinner"]::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background: linear-gradient(100deg, transparent 22%, rgba(111,211,191,0.16) 50%, transparent 78%);
+            background-size: 220% 100%; animation: scanpass 1.6s linear infinite;
+        }
+        [data-testid="stSpinner"] i {
+            border-color: var(--border) !important; border-top-color: var(--jade) !important;
+        }
+        [data-testid="stSpinner"] p, [data-testid="stSpinner"] div {
+            color: var(--jade) !important; font-size: 0.77rem !important;
+        }
+
+        /* ---- Code, popover, alerts, images ------------------------------------ */
         pre, code { font-family: 'IBM Plex Mono', monospace !important; }
         [data-testid="stCode"] pre {
-            background: #0a1211 !important; border: 1px solid var(--border) !important;
-            border-radius: 9px !important; max-height: 240px; overflow-y: auto;
+            background: var(--well) !important; border: 1px solid var(--border) !important;
+            border-radius: 10px !important; max-height: 240px; overflow-y: auto;
         }
         [data-testid="stCode"] code {
             white-space: pre-wrap !important; word-break: break-all !important;
-            color: var(--jade) !important; font-size: 0.7rem !important;
+            color: var(--jade) !important; font-size: 0.68rem !important;
         }
-        [data-testid="stPopoverBody"] { background: #0d1817 !important; border: 1px solid var(--border) !important; }
+        [data-testid="stPopoverBody"] {
+            background: #0b1615 !important; border: 1px solid var(--border) !important;
+            border-radius: 12px !important;
+        }
         [data-testid="stAlert"] {
-            background: rgba(58,167,154,0.06) !important; border: 1px solid var(--border) !important;
-            border-radius: 9px !important; padding: 0.4rem 0.7rem !important;
+            background: rgba(201,145,95,0.07) !important;
+            border: 1px solid var(--border-2) !important;
+            border-radius: 10px !important; padding: 0.45rem 0.7rem !important;
+            animation: fade 0.3s var(--ease) both;
         }
-        [data-testid="stAlert"] p { color: var(--paper) !important; font-size: 0.78rem !important; }
+        [data-testid="stAlert"] p { color: var(--paper) !important; font-size: 0.77rem !important; }
         [data-testid="stAlertContainer"] { background: transparent !important; }
+
+        [data-testid="stImage"] {
+            position: relative; padding: 5px; border-radius: 12px;
+            background: var(--regmark) 0 0 / 14px 14px no-repeat,
+                        var(--regmark) 100% 100% / 14px 14px no-repeat;
+            animation: fade 0.4s var(--ease) both;
+        }
         [data-testid="stImage"] img {
             border-radius: 9px; border: 1px solid var(--border);
-            max-height: 24vh; width: auto; max-width: 100%; margin: 0 auto; display: block;
-            object-fit: contain;
+            max-height: 23vh; width: auto; max-width: 100%; margin: 0 auto; display: block;
+            object-fit: contain; transition: transform 0.28s var(--ease), border-color 0.28s var(--ease);
         }
+        [data-testid="stImage"] img:hover { transform: scale(1.015); border-color: var(--border-3); }
         [data-testid="stImageCaption"] {
-            color: var(--muted) !important; font-size: 0.68rem !important;
+            color: var(--faint) !important; font-size: 0.66rem !important;
             font-family: 'IBM Plex Mono', monospace !important; text-align: center;
+            letter-spacing: 0.03em;
         }
         hr { margin: 0.5rem 0 !important; border-color: var(--border) !important; }
 
-        /* ---- Short or narrow screens: give the scroll back ---------------------- */
-        @media (max-width: 1000px), (max-height: 620px) {
-            html, body, .stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], .block-container {
+        /* ---- Short or narrow screens: hand the scroll back --------------------- */
+        @media (max-width: 1000px), (max-height: 660px) {
+            html, body, .stApp, [data-testid="stAppViewContainer"],
+            [data-testid="stMain"], .block-container {
                 height: auto !important; overflow: auto !important;
             }
             div[data-testid="stVerticalBlockBorderWrapper"] { height: auto; overflow: visible; }
-            .stTextArea textarea { height: 300px !important; }
-            .hero { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
-            .hero-sub { text-align: left; }
+            .stTextArea textarea { height: 288px !important; }
+            .hero { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .hero-right { align-items: flex-start; }
+            .hero-title { white-space: normal; }
+            .hero-note, .hero-pill { white-space: normal; }
+        }
+
+        /* ---- Quality floor ------------------------------------------------------ */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important; transition: none !important;
+            }
+            .stButton > button:hover, .stDownloadButton > button:hover,
+            [data-testid="stImage"] img:hover { transform: none !important; }
         }
         </style>
         """,
@@ -427,22 +681,41 @@ def render_header() -> None:
         f"""
         <div class="hero">
             <div class="hero-left">
-                <h1 class="hero-title">{APP_TITLE}</h1>
-                <span class="hero-badge">IP &middot; Trademark &middot; USPTO</span>
+                <span class="hero-seal">&reg;</span>
+                <div>
+                    <h1 class="hero-title">{APP_TITLE}</h1>
+                    <p class="hero-eyebrow">IP &middot; Trademark &middot; USPTO</p>
+                </div>
             </div>
-            <p class="hero-sub">{APP_TAGLINE}<br>
-            <b>Drafts for attorney review — not legal advice.</b></p>
+            <div class="hero-right">
+                <span class="hero-pill"><span class="beacon"></span>{APP_TAGLINE}</span>
+                <p class="hero-note">Drafts for attorney review — not legal advice.</p>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
 
-def section_header(mark: str, title: str) -> None:
+def section_header(mark: str, title: str, state: str = "idle") -> None:
+    """Step marker + title. ``state`` is idle | active | done and only changes colour."""
     st.markdown(
-        f'<div class="sec"><span class="sec-mark">{mark}</span><span class="sec-title">{title}</span></div>',
+        f'<div class="sec sec-{html.escape(state)}">'
+        f'<span class="sec-mark">{html.escape(mark)}</span>'
+        f'<span class="sec-title">{html.escape(title)}</span>'
+        f'<span class="sec-rule"></span>'
+        f"</div>",
         unsafe_allow_html=True,
     )
+
+
+def render_chips(*chips: Tuple[str, bool]) -> None:
+    """Small monospace chips carrying the constraints that apply right now."""
+    rendered = "".join(
+        f'<span class="chip{" chip-live" if live else ""}">{html.escape(text)}</span>'
+        for text, live in chips
+    )
+    st.markdown(f'<div class="chips">{rendered}</div>', unsafe_allow_html=True)
 
 
 def show_image(data, caption: str) -> None:
@@ -499,7 +772,10 @@ def render_notice_strip(fallback: str) -> None:
     notice = st.session_state.get("notice")
     kind, message = notice if notice else ("mut", fallback)
     st.markdown(
-        f'<div class="strip strip-{html.escape(kind)}">{html.escape(message)}</div>',
+        f'<div class="strip strip-{html.escape(kind)}">'
+        f'<span class="strip-dot"></span>'
+        f'<span class="strip-text">{html.escape(message)}</span>'
+        f"</div>",
         unsafe_allow_html=True,
     )
 
@@ -776,7 +1052,7 @@ def generate_legal_description(
 # --------------------------------------------------------------------------- #
 def render_sidebar() -> dict:
     with st.sidebar:
-        section_header("§", "Configuration")
+        section_header("§", "Settings", state="active")
 
         field_value = st.text_input(
             "NVIDIA NIM API key (optional override)",
@@ -823,7 +1099,13 @@ def render_sidebar() -> dict:
 def render_mark_panel() -> Optional[bytes]:
     """Left panel: upload, processing controls, previews, export."""
     with st.container(border=True):
-        section_header("01", "Mark & processing")
+        section_header("01", "Mark & processing", state="active")
+        render_chips(
+            ("PNG · JPG · PDF", False),
+            (f"≤ {MAX_UPLOAD_MB:.0f} MB", False),
+            ("512×512 grayscale", True),
+            ("in-memory only", False),
+        )
 
         uploaded = st.file_uploader(
             f"Drop a PNG, JPG, or PDF · max {MAX_UPLOAD_MB:.0f} MB",
@@ -833,8 +1115,13 @@ def render_mark_panel() -> Optional[bytes]:
 
         if uploaded is None:
             st.markdown(
-                '<div class="sec-sub">Drop a logo, trademark, specimen, or PDF above — '
-                f"PNG, JPG, or PDF up to {MAX_UPLOAD_MB:.0f} MB. Everything stays in memory.</div>",
+                '<div class="empty">'
+                '<div class="empty-mark">&#9678;</div>'
+                '<p class="empty-title">No mark loaded</p>'
+                '<p class="empty-body">Drop a logo, specimen, or filing PDF above — '
+                f"up to {MAX_UPLOAD_MB:.0f} MB. It is read in memory, rendered at "
+                "512&times;512 in grayscale, and never written to disk.</p>"
+                "</div>",
                 unsafe_allow_html=True,
             )
             return None
@@ -897,10 +1184,10 @@ def render_mark_panel() -> Optional[bytes]:
 
         left, right = st.columns(2)
         with left:
-            show_image(image_bytes, caption=str(source_name)[:34])
+            show_image(image_bytes, caption=f"source · {str(source_name)[:30]}")
         with right:
             ratio_note = "proportional" if keep_proportions else "stretched"
-            show_image(preview_png, caption=f"512×512 grayscale · {ratio_note}")
+            show_image(preview_png, caption=f"analysed · 512×512 grayscale · {ratio_note}")
 
         format_map = {
             "PNG": ("png", "image/png"),
@@ -921,7 +1208,7 @@ def render_mark_panel() -> Optional[bytes]:
                 type="primary",
             )
         with b64_col:
-            with reveal("📋 Base64"):
+            with reveal("Show base64"):
                 st.code(export_b64, language=None)
 
         return image_bytes
@@ -968,7 +1255,17 @@ def _clear_description_if_input_changed(image_bytes: bytes) -> None:
 def render_description_panel(config: dict, image_bytes: Optional[bytes]) -> None:
     """Right panel: generate, edit, and export the legal description."""
     with st.container(border=True):
-        section_header("02", "Legal description")
+        drafted = bool(st.session_state.get("description_editor"))
+        section_header(
+            "02",
+            "Legal description",
+            state="done" if drafted else ("active" if image_bytes is not None else "idle"),
+        )
+        render_chips(
+            ("one line", False),
+            ("no colour words", True),
+            (f"≤ {int(config['max_chars'])} chars", False),
+        )
 
         button_col, note_col = st.columns([1, 1.5])
         with button_col:
@@ -978,7 +1275,9 @@ def render_description_panel(config: dict, image_bytes: Optional[bytes]) -> None
             )
         with note_col:
             st.markdown(
-                '<div class="strip strip-mut">Colour not claimed</div>',
+                '<div class="chips" style="justify-content:flex-end;margin-top:0.55rem">'
+                '<span class="chip chip-live">colour not claimed</span>'
+                "</div>",
                 unsafe_allow_html=True,
             )
 
@@ -989,9 +1288,9 @@ def render_description_panel(config: dict, image_bytes: Optional[bytes]) -> None
                 _run_analysis(config, image_bytes)
 
         render_notice_strip(
-            "Upload a mark, then generate."
+            "Load a mark in panel 01 to enable drafting."
             if image_bytes is None
-            else "Ready. Generate a draft, edit it, then download."
+            else "Ready — draft the description, edit it, then download."
         )
 
         has_description = bool(st.session_state.get("description_editor"))
@@ -1002,6 +1301,15 @@ def render_description_panel(config: dict, image_bytes: Optional[bytes]) -> None
                 "The drafted description appears here after analysis. "
                 "Edits made here flow into both downloads."
             ),
+        )
+
+        char_count = len(edited or "")
+        char_limit = int(config["max_chars"])
+        counter_class = "counter counter-over" if char_count > char_limit else "counter"
+        st.markdown(
+            f'<div class="{counter_class}"><span>{char_count} characters</span>'
+            f'<span>·</span><span>target &le; {char_limit}</span></div>',
+            unsafe_allow_html=True,
         )
 
         pdf_col, txt_col = st.columns(2)
