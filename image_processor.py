@@ -143,9 +143,6 @@ POSITIONAL TERMS (when needed)
 above, below, left of, right of, centered on, intersecting, enclosing, enclosed by, overlapping, adjacent to, parallel to, perpendicular to, radiating from, concentric with, inscribed in, circumscribed about
 
 EXAMPLES — ACCEPTED
-NIKE swoosh
-APPLE with bite mark
-GOOGLE in Product Sans
 Three horizontal bars decreasing in length
 Concentric circles with central dot
 Letter M as two arched strokes
@@ -184,7 +181,7 @@ You MUST output EXACTLY ONE plain text string containing your description.
 - Your entire response must be the description itself and nothing else."""
 
 USER_INSTRUCTION: Final[str] = (
-    "Analyze the image and provide the one-line description per the rules. "
+    "Analyze the image and provide the one-line description per the rules. Do not use the word stylized"
     "Output ONLY the final text. No quotes, no markdown, no conversational intro."
 )
 
