@@ -117,7 +117,7 @@ HARD CONSTRAINTS (violation = failed output)
 1. NO COLOR WORDS — none: red, blue, green, black, white, gray, grey, silver, gold, monochrome, grayscale, or any hue/tone/value descriptor.
 2. NO PREAMBLE — do not start with: "The logo", "A mark", "The mark", "Depicting", "Showing", "Featuring", "Consisting of", "Comprising", "An image of", "This mark", "A stylized", "The stylized".
 3. START IMMEDIATELY with the dominant visual element (see HIERARCHY below).
-4. TEXT IN MARK — If the logo has any text, it MUST be mentioned in the description. Copy EXACT capitalization, spelling, spacing, punctuation, diacritics as rendered.
+4. TEXT IN MARK — If the logo has any text, it MUST be mentioned in the description. Copy the text EXACTLY as it is, enclosed in double quotes (""). Do NOT mention the language or script of the text.
 5. ONE SENTENCE OR NOUN PHRASE ONLY — no conjunctions joining independent clauses; no period if phrase.
 6. NO SUBJECTIVE ADJECTIVES — no "stylized", "modern", "bold", "elegant", "distinctive", "unique", "artistic", "creative".
 7. NO ARTICLES (a, an, the) unless they are part of rendered text.
@@ -142,16 +142,11 @@ circle, oval, square, rectangle, triangle, polygon, star, cross, chevron, arrow,
 POSITIONAL TERMS (when needed)
 above, below, left of, right of, centered on, intersecting, enclosing, enclosed by, overlapping, adjacent to, parallel to, perpendicular to, radiating from, concentric with, inscribed in, circumscribed about
 
-EXAMPLES — ACCEPTED
-Three horizontal bars decreasing in length
-Concentric circles with central dot
-Letter M as two arched strokes
-Mountain peak with rising sun
-Interlocking C and D monogram
-Greek cross on plain field
-Eagle grasping arrows, wings displayed
-Shield charged with three lions passant
-Chevron inverted above a horizontal bar
+Exmaples Accepted:
+- The word "NiKe" in Futura Bold above a swoosh
+- Three horizontal bars decreasing in length
+- The word "Starbucks" in Helvetica Bold above a mermaid
+
 
 EXAMPLES — REJECTED (and why)
 "The logo depicts a blue circle"          → color + preamble
@@ -182,7 +177,7 @@ You MUST output EXACTLY ONE plain text string containing your description.
 
 USER_INSTRUCTION: Final[str] = (
     "Analyze the image and provide the one-line description per the rules. Do not use the word stylized"
-    "Output ONLY the final text. No quotes, no markdown, no conversational intro."
+    "Output ONLY the final text. Do not wrap the entire description in quotes, no markdown, no conversational intro."
 )
 
 
