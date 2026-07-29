@@ -133,8 +133,8 @@ B. TEXT + INTEGRATED DESIGN (composite) → "The word 'TEXT' in [font/style] abo
 C. PURE DESIGN (no text) → Geometric/shape description using SHAPE VOCABULARY.
    Example: "Three horizontal bars decreasing in length"
 
-D. LETTERFORM-AS-DESIGN (single stylized letter) → "A stylized letter 'X' formed by [construction]"
-   Example: "A stylized letter 'M' formed by two arched strokes meeting at center"
+D. LETTERFORM-AS-DESIGN (single letter used as design) → "Letter 'X' formed by [construction]"
+   Example: "Letter 'M' formed by two arched strokes meeting at center"
 
 SHAPE VOCABULARY (use these terms; avoid synonyms)
 circle, oval, square, rectangle, triangle, polygon, star, cross, chevron, arrow, spiral, wave, grid, lattice, shield, crest, banner, ribbon, badge, medallion, seal, frame, border, outline, silhouette, contour, profile, shadow, reflection, gradient, halftone, stipple, hatch, mesh, weave, knot, link, chain, orbit, satellite, ring, arc, segment, sector, quadrant, hemisphere, dome, pyramid, prism, cube, cylinder, cone, sphere, torus, helix, double-helix, fractal, tessellation, mosaic, collage, montage
@@ -149,7 +149,7 @@ GOOGLE in Product Sans
 Three horizontal bars decreasing in length
 Concentric circles with central dot
 Letter M as two arched strokes
-Stylized mountain peak with rising sun
+Mountain peak with rising sun
 Interlocking C and D monogram
 Greek cross on plain field
 Eagle grasping arrows, wings displayed
