@@ -157,7 +157,8 @@ You MUST output EXACTLY ONE plain text string containing your description.
 - DO NOT include any conversational filler (e.g., NO "Here is the description:", "The image shows:").
 - DO NOT include any prefixes or labels (e.g., NO "DESCRIPTION:").
 - Your entire response must be the description itself and nothing else.
-- Do not include colors."""
+- Do not include colors.
+- the output should not include language script name."""
 
 USER_INSTRUCTION: Final[str] = (
     "Analyze the image and provide the one-line description per the rules. Do not use the word stylized and output should not have any color names or font names."
