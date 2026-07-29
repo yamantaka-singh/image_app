@@ -117,27 +117,24 @@ HARD CONSTRAINTS (violation = failed output)
 1. NO COLOR WORDS — none: red, blue, green, black, white, gray, grey, silver, gold, monochrome, grayscale, or any hue/tone/value descriptor.
 2. NO PREAMBLE — do not start with: "The logo", "A mark", "The mark", "Depicting", "Showing", "Featuring", "Consisting of", "Comprising", "An image of", "This mark", "A stylized", "The stylized".
 3. START IMMEDIATELY with the dominant visual element (see HIERARCHY below).
-4. TEXT IN MARK — If the logo has ANY text (in any script or language), it MUST be mentioned in the description. Enclose the text in double quotes exactly as rendered. Do NOT mention or identify the language of the text — just quote the text itself.
+4. TEXT IN MARK — If the logo has any text, it MUST be mentioned in the description. Copy EXACT capitalization, spelling, spacing, punctuation, diacritics as rendered.
 5. ONE SENTENCE OR NOUN PHRASE ONLY — no conjunctions joining independent clauses; no period if phrase.
-6. STRICTLY BANNED WORDS — NEVER use any of these words: "stylized", "trapezoid", "logo", "modern", "bold", "elegant", "distinctive", "unique", "artistic", "creative", "dynamic", "sleek", "abstract". If any of these words appear in your output, the output is INVALID.
+6. NO SUBJECTIVE ADJECTIVES — no "stylized", "modern", "bold", "elegant", "distinctive", "unique", "artistic", "creative".
 7. NO ARTICLES (a, an, the) unless they are part of rendered text.
 8. LENGTH — The length should be around 80 characters, and the maximum length MUST NOT exceed 100 characters.
-9. NO LANGUAGE IDENTIFICATION — Never state what language or script text is in. Just quote the text directly.
 
 DOMINANT ELEMENT HIERARCHY (apply in order — stop at first match)
-A. LITERAL TEXT (word mark present) → Output the text in double quotes.
-   Example: "COCA-COLA" in curved lettering
+A. LITERAL TEXT (word mark present) → Output the text verbatim.
+   Example: "COCA-COLA"
 
-B. TEXT + INTEGRATED DESIGN (composite) → Describe design element with text in double quotes.
-   Example: Swoosh with "NIKE" below
-   Example: Mountain peak with "PATAGONIA" below
-   Example: Circle enclosing "STARBUCKS COFFEE" with mermaid figure
+B. TEXT + INTEGRATED DESIGN (composite) → "The word 'TEXT' in [font/style] above/below/beside [design description]"
+   Example: "The word 'NIKE' in Futura Bold above a swoosh"
 
 C. PURE DESIGN (no text) → Geometric/shape description using SHAPE VOCABULARY.
-   Example: Three horizontal bars decreasing in length
+   Example: "Three horizontal bars decreasing in length"
 
-D. LETTERFORM-AS-DESIGN (single letter used as design) → Describe the letter in quotes with its construction.
-   Example: Letter "M" formed by two arched strokes meeting at center
+D. LETTERFORM-AS-DESIGN (single stylized letter) → "A stylized letter 'X' formed by [construction]"
+   Example: "A stylized letter 'M' formed by two arched strokes meeting at center"
 
 SHAPE VOCABULARY (use these terms; avoid synonyms)
 circle, oval, square, rectangle, triangle, polygon, star, cross, chevron, arrow, spiral, wave, grid, lattice, shield, crest, banner, ribbon, badge, medallion, seal, frame, border, outline, silhouette, contour, profile, shadow, reflection, gradient, halftone, stipple, hatch, mesh, weave, knot, link, chain, orbit, satellite, ring, arc, segment, sector, quadrant, hemisphere, dome, pyramid, prism, cube, cylinder, cone, sphere, torus, helix, double-helix, fractal, tessellation, mosaic, collage, montage
@@ -146,41 +143,37 @@ POSITIONAL TERMS (when needed)
 above, below, left of, right of, centered on, intersecting, enclosing, enclosed by, overlapping, adjacent to, parallel to, perpendicular to, radiating from, concentric with, inscribed in, circumscribed about
 
 EXAMPLES — ACCEPTED
-Swoosh with "NIKE" below
-Apple silhouette with bite mark on right side
-"GOOGLE" in sans-serif lettering
+NIKE swoosh
+APPLE with bite mark
+GOOGLE in Product Sans
 Three horizontal bars decreasing in length
 Concentric circles with central dot
-Letter "M" formed by two arched strokes
-Mountain peak with rising sun
-Interlocking "C" and "D" monogram
-Cross on plain field
+Letter M as two arched strokes
+Stylized mountain peak with rising sun
+Interlocking C and D monogram
+Greek cross on plain field
 Eagle grasping arrows, wings displayed
 Shield charged with three lions passant
-Chevron inverted above horizontal bar with "अमूल" below
+Chevron inverted above a horizontal bar
 
 EXAMPLES — REJECTED (and why)
-"The logo depicts a blue circle"          → color + preamble + uses "logo"
-"A stylized modern letter M"               → uses "stylized" + subjective
+"The logo depicts a blue circle"          → color + preamble
+"A stylized modern letter M"               → subjective + preamble + article
 "Consisting of the word GOOGLE"            → preamble
 "Showing an apple with a bite taken out"   → preamble + article
 "An eagle grasping arrows"                 → preamble (start with "Eagle grasping arrows")
 "Red cross on white field"                 → color words
 "The mark features a swoosh"               → preamble
 "A distinctive bold design"                → subjective + article + vague
-"Text in Hindi script reading AMUL"        → mentions language (just quote the text)
-"Stylized trapezoid with text"             → uses "stylized" and "trapezoid"
 
 SELF-CHECK (run mentally before output)
 ☐ No color words?
 ☐ No preamble words at start?
 ☐ Starts with dominant element per hierarchy?
-☐ Text copied exactly as rendered and enclosed in double quotes?
+☐ Text copied exactly as rendered?
 ☐ Single sentence/phrase?
-☐ None of the banned words (stylized, trapezoid, logo, modern, bold, etc.)?
+☐ No subjective adjectives?
 ☐ No stray articles?
-☐ No language identification (Hindi, Chinese, Arabic, etc.)?
-☐ Under 100 characters?
 
 OUTPUT FORMAT
 You MUST output EXACTLY ONE plain text string containing your description.
